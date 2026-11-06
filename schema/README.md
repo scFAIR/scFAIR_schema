@@ -4,8 +4,9 @@
 This repo contains all scFAIR schemas for storing single-cell metadata.
 In particular, we splitted the schema into:
 - **core**: Main schema, applicable to any single cell modality
-- **spatial**: Extension of the core schema, for spatial data
-- **atac**: Extension of the core schema, for multiomics / ATAC+RNA single-cell datasets
+- **spatial**: Extension of the core schema, for spatial data (Visium, Visium HD, Xenium, MERFISH, ...), stored as `.h5ad` or AnnData-Zarr, with optional cell segmentation
+- **atac**: Extension of the core schema, for scATAC-seq datasets (with the REQUIRED fragments file)
+- **multiome**: Extension of the core schema, for paired RNA + ATAC datasets stored as `.h5mu` (MuData)
 - **perturbation**: Extension of the core schema for perturbational datasets
 
 We also added a **analysis_pipeline** JSON schema for storing the analytical pipeline within the **core** schema.

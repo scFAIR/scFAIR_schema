@@ -8,7 +8,7 @@ Version: 7.1.0+scfair1.0
 
 Current schema: **core**
 
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED" "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14](https://tools.ietf.org/html/bcp14), [RFC2119](https://www.rfc-editor.org/rfc/rfc2119.txt), and [RFC8174](https://www.rfc-editor.org/rfc/rfc8174.txt) when, and only when, they appear in all capitals, as shown here.
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED" "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14](https://tools.ietf.org/html/bcp14), [RFC2119](https://www.rfc-editor.org/rfc/rfc2119.txt), and [RFC8174](https://www.rfc-editor.org/rfc/rfc8174.txt) when, and only when, they appear in all capitals, as shown here. "STRONGLY RECOMMENDED" is to be interpreted as a stronger form of "RECOMMENDED" (i.e. "SHOULD"): it is not enforced by validation, but deviations require a strong justification.
 
 ## Schema versioning
 
@@ -18,12 +18,13 @@ Since this is the first fork of the CZI CELLxGENE schema, all changes are docume
 
 ## Schema split
 
-The scFAIR schema is split into multiple part, to differentiate the metadata specific to certain modalities:
-- This **core** schema ['schema.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) is the main schema for all types of single-cell data (scRNA-seq, scATAC-seq, perturbation, spatial, ...). It describes the core metadata between all modalities.
-- The **analysis_json** schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_analysis_json.md) describes the analysis pipeline, including software and versionning (cellranger, seurat, scanpy, ...), methods and parameters (umap, louvain, ...), and eventual Docker images
-- The **spatial** schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md) describes the additional metadata that are specific to spatial datasets (Visium)
-- The **perturb** schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md) describes the additional metadata that are specific to perturbation datasets (CRISPR screens, perturb-seq, ...)
-- The **atac** schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md) describes the additional and modified metadata that are specific to scATAC datasets (scATAC-seq, multiomics)
+The scFAIR schema is split into multiple parts, to differentiate the metadata specific to certain modalities:
+- This **core** schema ['schema.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) is the main schema for all types of single-cell data (scRNA-seq, scATAC-seq, multiome, perturbation, spatial, ...). It describes the core metadata shared by all modalities.
+- The **analysis_json** schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_analysis_json.md) describes the analysis pipeline, including software and versioning (cellranger, seurat, scanpy, ...), methods and parameters (umap, louvain, ...), and Docker/conda environments.
+- The **spatial** schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md) describes the additional metadata that are specific to spatial datasets (Visium, bead-based, imaging-based, ...), including the AnnData-Zarr format and cell segmentation.
+- The **perturb** schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md) describes the additional metadata that are specific to perturbation datasets (CRISPR screens, perturb-seq, ...).
+- The **atac** schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md) describes the additional and modified metadata that are specific to scATAC-seq datasets, including the REQUIRED fragments file.
+- The **multiome** schema ['schema_multiome.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md) describes how paired RNA + ATAC datasets are stored in the `.h5mu` (MuData) format.
 
 ## Acknowledgments
 
@@ -55,7 +56,14 @@ This document is organized by:
 
 ## General Requirements
 
-**AnnData.** The canonical data format adopted by scFAIR is HDF5-backed [AnnData](https://anndata.readthedocs.io/en/latest) as written by AnnData version 0.8.0 or greater. The on-disk format must be [AnnData specification (v0.1.0)](https://anndata.readthedocs.io/en/latest/fileformat-prose.html#anndata-specification-v0-1-0). Part of the rationale for selecting this format is to allow resources to access both the data and metadata within a single file. The schema requirements and definitions for the AnnData `X`, `obs`, `var`, `raw.var`, `obsm`, and `uns` attributes are described below.
+**AnnData.** The canonical data format adopted by scFAIR is HDF5-backed [AnnData](https://anndata.readthedocs.io/en/latest) as written by AnnData version 0.8.0 or greater. The on-disk format MUST be [AnnData specification (v0.1.0)](https://anndata.readthedocs.io/en/latest/fileformat-prose.html#anndata-specification-v0-1-0). Part of the rationale for selecting this format is to allow resources to access both the data and metadata within a single file. The schema requirements and definitions for the AnnData `X`, `obs`, `var`, `raw.var`, `obsm`, and `uns` attributes are described below.
+
+**File formats.** A dataset MUST be submitted as a single `.h5ad` file, with the following exceptions, described in the corresponding sub-schemas:
+* A spatial dataset MAY instead be submitted as an AnnData-Zarr store (`.zarr` directory or `.zarr.zip` archive), with exactly the same content as the `.h5ad` file. See the [spatial schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#file-formats).
+* A paired RNA + ATAC (multiome) dataset SHOULD be submitted as a `.h5mu` (MuData) file, in which the core `obs` and `uns` requirements apply to the MuData object and each modality is an AnnData object. See the [multiome schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md).
+* A scATAC-seq dataset (paired or unpaired) MUST be submitted together with a fragments file. See the [atac schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#scatac-seq-assets).
+
+In the rest of this document, "the `.h5ad` file" refers to any of these formats.
 
 **Important note on types** For simplification, and for not entering into the HDF5 typing complexity, all types below are written as python3 types, as expected by the AnnData package.<br/>
 It is important to understand, for tool/language cross-compatibilities that all these python types are valid only when loading the .h5ad in an AnnData object in Python. However, the .h5ad is an HDF5 file, so it has its own intrisic typing, chunking, indexing which makes it compatible with any computing language supporting HDF5 file loading, through dedicated computing language-specific packages.<br/>
@@ -86,7 +94,6 @@ Reserved Names from previous schema versions that have since been deprecated MUS
     <td>obs</td>
     <td>CELLxGENE schema 6.0.0</td>
   </tr>
-  <tr>
   <tr>
     <td>ethnicity</td>
     <td>obs</td>
@@ -167,7 +174,7 @@ This includes names, emails, exact date of birth, or other PII for researchers o
 
 The most accurate ontology term MUST always be used. If an exact or approximate ontology term is not available, a new term may be requested:
 
-- For the [Cell Ontology], data submitters may [suggest a new term](https://github.com/obophenotype/cell-ontology/issues/new?assignees=bvarner-ebi&labels=new+term+request%2C+scFAIR&template=a_adding_term_scFAIR.md&title=%5BNTR-cxg%5D).
+- For the [Cell Ontology], data submitters may [suggest a new term](https://github.com/obophenotype/cell-ontology/issues/new?assignees=bvarner-ebi&labels=new+term+request&template=a_adding_term.md).
 
   To meet scFAIR schema requirements, the most accurate available CL term MUST be used until the new term is available. For example if `cell_type_ontology_term_id` describes a relay interneuron, but the most accurate available term in the CL ontology is [CL:0000099](https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL%3A0000099) for *interneuron*, then the interneuron term can be used to fulfill this requirement and ensures that users searching for "neuron" are able to find these data.  If no appropriate term can be found (e.g. the cell type is unknown), then `"unknown"` MUST be used. Users will still be able to access more specific cell type annotations that have been submitted with the dataset (but aren't required by the schema).
 
@@ -188,7 +195,7 @@ Note that the `UBERON:0001062` / `CL:0000000` / `UBERON:0000105` descendant requ
 
 The data stored in the `AnnData.X` data matrix is the main dataset viewable in a portal resource. For `AnnData.X`, `AnnData.raw.X`, and all layers, if a data matrix contains 50% or more values that are zeros, it MUST be encoded as a [`scipy.sparse.csr_matrix`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csr_matrix.html) with zero values encoded as <a href="https://docs.scipy.org/doc/scipy/tutorial/sparse.html#sparse-arrays-implicit-zeros-and-duplicates">implicit zeros</a>.
 
-scFAIR's matrix layer requirements are tailored to optimize data reuse. Because each assay has different characteristics, the requirements differ by assay type. In general, scFAIR requires submission of "raw" data suitable for computational reuse when a standard raw matrix format exists for an assay. It is STRONGLY RECOMMENDED to also include a "normalized" matrix with processed values ready for data analysis and suitable for visualization in scFAIR Explorer. So that scFAIR's data can be provided in download formats suitable for both R and Python, the schema imposes the following requirements:
+scFAIR's matrix layer requirements are tailored to optimize data reuse. Because each assay has different characteristics, the requirements differ by assay type. In general, scFAIR requires submission of "raw" data suitable for computational reuse when a standard raw matrix format exists for an assay. It is STRONGLY RECOMMENDED to also include a "normalized" matrix with processed values ready for data analysis and suitable for visualization in data portals. So that scFAIR's data can be provided in download formats suitable for both R and Python, the schema imposes the following requirements:
 
 *   All matrix layers MUST have the same shape, and have the same cell labels and gene labels.
 *   Because it is impractical to retain all barcodes in raw and normalized matrices, any cell filtering MUST be applied to both.
@@ -197,11 +204,18 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
 *   Any genes that publishers wish to filter from the normalized matrix MAY have their values replaced by zeros and MUST be flagged in the column [`feature_is_filtered`](#feature_is_filtered) of [`var`](#var-and-rawvar-gene-metadata), which will mask them from exploration.
 *   Additional layers provided at author discretion MAY be stored using author-selected keys, but MUST have the same cells and genes as other layers. It is STRONGLY RECOMMENDED that these layers have names that accurately summarize what the numbers in the layer represent (e.g. `"counts_per_million"`, `"SCTransform_normalized"`, or `"RNA_velocity_unspliced"`).
 
+The following table describes the matrix data and layers requirements that are **assay-specific**. If an entry in the table is empty, the schema does not have any other requirements on data in those layers beyond the ones listed above. Requirements for spatial assays (e.g. Visium, Xenium), for scATAC-seq assays, and for multiome assays stored as `.h5mu` are described in the [spatial](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#x-matrix-layers), [atac](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#x-matrix-layers) and [multiome](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md) sub-schemas, respectively.
+
+| Assay | "raw" required? | "raw" location | "normalized" required? | "normalized" location |
+|-|-|-|-|-|
+| scRNA-seq (UMI, e.g. 10x v3) | REQUIRED. Values MUST be de-duplicated molecule counts. Each cell MUST contain at least one non-zero value. All non-zero values MUST be positive integers stored as `numpy.float32`. Any two cells MUST NOT contain identical values for all their features. | `AnnData.raw.X` unless no "normalized" is provided, then `AnnData.X` | STRONGLY RECOMMENDED | `AnnData.X` |
+| scRNA-seq (non-UMI, e.g. SS2) | REQUIRED. Values MUST be one of read counts (e.g. FeatureCounts) or estimated fragments (e.g. output of RSEM). Each cell MUST contain at least one non-zero value. All non-zero values MUST be positive integers stored as `numpy.float32`. Any two cells MUST NOT contain identical values for all their features. | `AnnData.raw.X` unless no "normalized" is provided, then `AnnData.X` | STRONGLY RECOMMENDED | `AnnData.X` |
+
 ## `obs` (Cell Metadata)
 
 `obs` is a [`pandas.DataFrame`](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html).
 
-**Note:** Terms in italic are auto-filled by the CZI CELLxGENE submission pipeline. scFAIR schema now consider them as required.
+**Note:** Field names in italic are auto-filled by the CZI CELLxGENE submission pipeline. In scFAIR, they MUST be provided by the data submitter or curator, following the requirement level stated in each field definition.
 
 ### index
 
@@ -249,9 +263,11 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
           <ul>
             <li>the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0002772"><code>"EFO:0002772"</code></a> for <i>assay by molecule</i> excluding <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010961"><code>"EFO:0010961"</code></a> for <i>Visium Spatial Gene Expression</i> while allowing its descendants</li>
             <li>the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010183"><code>"EFO:0010183"</code></a>  for <i>single cell library construction</i> excluding <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010961"><code>"EFO:0010961"</code></a> for <i>Visium Spatial Gene Expression</i> while allowing its descendants</li>
+            <li>the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920105"><code>"EFO:0920105"</code></a> for <i>spatial molecular profiling assay</i> (e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920126"><code>"EFO:0920126"</code></a> for <i>Xenium</i>), which EFO does not place under the two branches above</li>
           </ul>
-          If <code>assay_ontology_term_id</code> is either a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010961"><code>"EFO:0010961"</code></a> for <i>Visium Spatial Gene Expression</i> or <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0030062"><code>"EFO:0030062"</code></a> for <i>Slide-seqV2</i> then all observations MUST contain the same value.<br/><br/>
-          If <code>assay_ontology_term_id</code> is either <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010891"><code>"EFO:0010891"</code></a> for <i>scATAC-seq</i> or its descendants, there are additional requirements for separate fragments file assets documented in <a href="#scatac-seq-assets">scATAC-seq assets</a>.<br/><br/>
+          If <code>assay_ontology_term_id</code> is either a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010961"><code>"EFO:0010961"</code></a> for <i>Visium Spatial Gene Expression</i> or a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920001"><code>"EFO:0920001"</code></a> for <i>bead-based spatial transcriptomics</i> (e.g. <i>Slide-seqV2</i>, <i>Curio Seeker</i>) then all observations MUST contain the same value.<br/><br/>
+          If <code>assay_ontology_term_id</code> is either <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010891"><code>"EFO:0010891"</code></a> for <i>scATAC-seq</i> or its descendants, a fragments file MUST be submitted with the dataset, and the additional requirements of the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#scatac-seq-assets">atac schema</a> apply. Paired RNA + ATAC datasets SHOULD be stored as <code>.h5mu</code>, see the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md">multiome schema</a>.<br/><br/>
+          If <code>assay_ontology_term_id</code> is a spatial assay, as defined in the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#scope">spatial schema</a> (e.g. Visium, Visium HD, Xenium, MERFISH, CosMx), the additional requirements of the spatial schema apply.<br/><br/>
           An assay based on 10X Genomics products SHOULD be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0008995"><code>"EFO:0008995"</code></a> for <i>10x technology</i>.<br/><br/>
           An assay based on <i>SMART (Switching Mechanism at the 5' end of the RNA Template) or SMARTer technology</i> SHOULD either be <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010184"><code>"EFO:0010184"</code></a> for <i>Smart-like</i> or preferably its most accurate descendant.<br/><br/>
           Recommended values for specific assays:
@@ -282,10 +298,12 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
               <tr>
                 <td><i>10x 5' v2</i></td>
                 <td><a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0009900"><code>"EFO:0009900"</code></a></td>
-              </tr>            <tr>
+              </tr>
+              <tr>
                 <td><i>10x 5' v3</i></td>
                 <td><a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0022605"><code>"EFO:0022605"</code></a></td>
-              </tr>            </tr>            <tr>
+              </tr>
+              <tr>
                 <td><i>10x multiome</i></td>
                 <td><a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0030059"><code>"EFO:0030059"</code></a></td>
               </tr>
@@ -390,11 +408,18 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
           <li>If the organoid is an embryoid, it is STRONGLY RECOMMENDED that the value is <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0014374"><code>UBERON:0014374</code></a> for <i>embryoid body</i>.</li>
           <li>If the organoid is a gastruloid, it is STRONGLY RECOMMENDED that the value is <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0004734"><code>UBERON:0004734</code></a> for <i>gastrula</i>.</li>
         </ul>
-        Otherwise, if <code>tissue_type</code> is <code>"organoid"</code> or <code>"tissue"</code> then MUST be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0001062"><code>UBERON:0001062</code></a> for <i>anatomical entity</i> <b>or</b> any term from an imported ontology cross-referenced to it, e.g., <a href="https://www.ebi.ac.uk/ols4/ontologies/fbbt/classes?obo_id=FBBT%3A10000000"><code>FBbt:10000000</code></a> for <i>anatomical entity</i> in <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A7147"><code>NCBITaxon:7147</code></a> for <i>Diptera</i> and its descendants.<br/><br/>
-       If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i> or one of its descendants, the <code>"cell line"</code> and <code>"primary cell culture"</code> branches above are unchanged, but Uberon does not cover Viridiplantae: the final <code>"organoid"</code>/<code>"tissue"</code> branch is instead the most accurate descendant of <a href="http://browser.planteome.org/amigo/term/PO:0025131"><code>PO:0025131</code></a> for <i>plant anatomical entity</i>, excluding <a href="http://browser.planteome.org/amigo/term/PO:0009002"><code>PO:0009002</code></a> for <i>plant cell</i> and its descendants, which belong in <code>cell_type_ontology_term_id</code>. There is no Uberon fallback for Viridiplantae, so Notes 1 and 2 below apply to Metazoa only.<br/><br/>
+        Otherwise, if <code>tissue_type</code> is <code>"organoid"</code> or <code>"tissue"</code> then MUST be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0001062"><code>UBERON:0001062</code></a> for <i>anatomical entity</i> <b>or</b> any term from an imported ontology cross-referenced to it, e.g., <a href="https://www.ebi.ac.uk/ols4/ontologies/fbbt/classes?obo_id=FBbt%3A10000000"><code>FBbt:10000000</code></a> for <i>anatomical entity</i> in <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A7147"><code>NCBITaxon:7147</code></a> for <i>Diptera</i> and its descendants.<br/><br/>
+       In this <code>"organoid"</code>/<code>"tissue"</code> branch, the following terms MUST NOT be used, as they describe cells, sub-cellular components, whole organisms of a given sex, or placeholders rather than anatomical entities:
+       <ul>
+         <li><a href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL%3A0000000"><code>CL:0000000</code></a> for <i>cell</i> and its descendants, including the cross-referenced cell terms <a href="https://www.ebi.ac.uk/ols4/ontologies/fbbt/classes?obo_id=FBbt%3A00007002"><code>FBbt:00007002</code></a> for <i>cell</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/zfa/classes?obo_id=ZFA%3A0009000"><code>ZFA:0009000</code></a> for <i>cell</i> and <a href="https://www.ebi.ac.uk/ols4/ontologies/wbbt/classes?obo_id=WBbt%3A0004017"><code>WBbt:0004017</code></a> for <i>Cell</i>, and their descendants. Cell types belong in <code>cell_type_ontology_term_id</code>, or in this field only when <code>tissue_type</code> is <code>"primary cell culture"</code></li>
+         <li><a href="https://www.ebi.ac.uk/ols4/ontologies/wbbt/classes?obo_id=WBbt%3A0006803"><code>WBbt:0006803</code></a> for <i>Nucleus</i> and its descendants</li>
+         <li><a href="https://www.ebi.ac.uk/ols4/ontologies/wbbt/classes?obo_id=WBbt%3A0007849"><code>WBbt:0007849</code></a> for <i>hermaphrodite</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/wbbt/classes?obo_id=WBbt%3A0007850"><code>WBbt:0007850</code></a> for <i>male</i>, and <a href="https://www.ebi.ac.uk/ols4/ontologies/wbbt/classes?obo_id=WBbt%3A0008595"><code>WBbt:0008595</code></a> for <i>female</i></li>
+         <li><a href="https://www.ebi.ac.uk/ols4/ontologies/zfa/classes?obo_id=ZFA%3A0001093"><code>ZFA:0001093</code></a> for <i>unspecified</i></li>
+       </ul>
+       If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i> or one of its descendants, the <code>"cell line"</code> and <code>"primary cell culture"</code> branches above are unchanged, but Uberon does not cover Viridiplantae: the final <code>"organoid"</code>/<code>"tissue"</code> branch is instead the most accurate descendant of <a href="http://browser.planteome.org/amigo/term/PO:0025131"><code>PO:0025131</code></a> for <i>plant anatomical entity</i>, excluding <a href="http://browser.planteome.org/amigo/term/PO:0009002"><code>PO:0009002</code></a> for <i>plant cell</i> and its descendants, which belong in <code>cell_type_ontology_term_id</code>. There is no Uberon fallback for Viridiplantae, so Note 1 below and the Uberon example in Note 2 apply to Metazoa only; the multi-term rule of Note 2 applies to all organisms.<br/><br/>
        If <code>organism_ontology_term_id</code> is a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A7399"><code>NCBITaxon:7399</code></a> for <i>Hymenoptera</i>, this MAY instead be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/hao/classes?obo_id=HAO%3A0000000"><code>HAO:0000000</code></a> for <i>anatomical entity</i>. <code>HAO:</code> is not merged into any Uberon multi-species product, so such a term satisfies this field by virtue of this clause rather than by a Uberon cross-reference.<br/><br/>
        <b>Note 1:</b> A taxon-specific term MUST be used if it is the most precise term available, and corresponds to the correct taxon for the experiment. Otherwise, a taxon-neutral Uberon term SHOULD be used.<br/><br/>
-       <b>Note 2:</b> The value MAY be a combination of terms in ascending lexical order separated by the delimiter <code>" || "</code> with no duplication of terms. For example, for <i>Drosophila Melanogaster</i>, this entry could be <code>"FBbt:00000015 || FBbt:00000020"</code> for <code>"thorax || abdomen"</code> as a substitute for "body without head" since this term does not exist in the ontology. In addition, even if <code>"FBbt:00000004 || FBbt:00000015 || FBbt:00000020"</code> for <code>"head || thorax || abdomen"</code> could be used to describe the whole fly, we rather recommend using the unique term <code>"UBERON:0000468"</code> for <code>"multicellular organism"</code>.
+       <b>Note 2:</b> The value MAY be a combination of terms in ascending lexical order separated by the delimiter <code>" || "</code> with no duplication of terms. For example, for <i>Drosophila melanogaster</i>, this entry could be <code>"FBbt:00000015 || FBbt:00000020"</code> for <code>"thorax || abdomen"</code> as a substitute for "body without head" since this term does not exist in the ontology. In addition, even if <code>"FBbt:00000004 || FBbt:00000015 || FBbt:00000020"</code> for <code>"head || thorax || abdomen"</code> could be used to describe the whole fly, we rather recommend using the unique term <code>"UBERON:0000468"</code> for <code>"multicellular organism"</code>.
       </td>
   </tr>
 </tbody></table>
@@ -459,9 +484,9 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
         <li><a href="https://www.ebi.ac.uk/ols4/ontologies/cl/terms?obo_id=CL:0000548"><code>"CL:0000548"</code></a> for <i>animal cell</i></li>
       </ul>
       Otherwise, this MUST be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/cl/terms?obo_id=CL:0000000"><code>CL:0000000</code></a> for <i>cell</i> <b>or</b> any term from an imported ontology cross-referenced to it, e.g., <a href="https://www.ebi.ac.uk/ols4/ontologies/fbbt/terms?obo_id=FBbt:00007002"><code>FBbt:00007002</code></a> for <i>cell</i> in <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/terms?obo_id=NCBITaxon:7147"><code>NCBITaxon:7147</code></a> for <i>Diptera</i> and its descendants.<br/><br/>
-       If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i> or one of its descendants, the <code>"unknown"</code>, <code>"na"</code> and excluded-term rules above are unchanged, but CL contains no non-obsolete plant cell terms: the final branch is instead the most accurate descendant of <a href="http://browser.planteome.org/amigo/term/PO:0009002"><code>PO:0009002</code></a> for <i>plant cell</i>. There is no CL fallback for Viridiplantae, so Notes 1 and 2 below apply to Metazoa only.<br/><br/>
+       If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i> or one of its descendants, the <code>"unknown"</code>, <code>"na"</code> and excluded-term rules above are unchanged, but CL contains no non-obsolete plant cell terms: the final branch is instead the most accurate descendant of <a href="http://browser.planteome.org/amigo/term/PO:0009002"><code>PO:0009002</code></a> for <i>plant cell</i>. There is no CL fallback for Viridiplantae, so Note 1 below applies to Metazoa only; the multi-term rule of Note 2 applies to all organisms.<br/><br/>
        <b>Note 1:</b> A taxon-specific term MUST be used if it is the most precise term available, and corresponds to the correct taxon for the experiment. Otherwise, a taxon-neutral CL term SHOULD be used.<br/><br/>
-       <b>Note 2:</b> The value MAY be a combination of terms in ascending lexical order separated by the delimiter <code>" || "</code> with no duplication of terms. For example, for <i>Drosophila Melanogaster</i>, this entry could be <code>"FBbt:00003731 || FBbt:00003736"</code> for <code>"T4 neuron || T5 neuron"</code>. Even though, in this case, <code>"FBbt:00003726"</code> for <code>"T neuron"</code> could be used (as direct ascendant of both terms), this feature is meant to allow for more precise annotation of cell-types, preventing loss of information.
+       <b>Note 2:</b> The value MAY be a combination of terms in ascending lexical order separated by the delimiter <code>" || "</code> with no duplication of terms. For example, for <i>Drosophila melanogaster</i>, this entry could be <code>"FBbt:00003731 || FBbt:00003736"</code> for <code>"T4 neuron || T5 neuron"</code>. Even though, in this case, <code>"FBbt:00003726"</code> for <code>"T neuron"</code> could be used (as direct ascendant of both terms), this feature is meant to allow for more precise annotation of cell-types, preventing loss of information.
     </td>
   </tr>
 </tbody></table>
@@ -475,7 +500,7 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
     </tr>
     <tr>
       <th>Requirement</th>
-      <td>REQUIRED if <code>cell_type_ontology_term_id</code> is present; otherwise this key MUST NOT be present.</td>
+      <td>REQUIRED</td>
     </tr>
     <tr>
       <th>Type</th>
@@ -512,9 +537,9 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
       <td>
         Please refer to <a href="#appendix-b-relevant-ontologies">Appendix B</a> for relevant developmental ontologies according to your species.<br/><br/>
         If <code>tissue_type</code> is <code>"cell line"</code>, this MUST be <code>"na"</code>.<br/><br/>If unavailable, this MUST be <code>"unknown"</code>.<br/><br/>
-        Otherwise, this MUST be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/terms?obo_id=UBERON%3A0000105"><code>UBERON:0000105</code></a> for <i>life cycle stage</i> <b>or</b> any term from an imported ontology cross-referenced to it, e.g., <a href="https://www.ebi.ac.uk/ols4/ontologies/hsapdv/terms?obo_id=HsapDv%3A0000001"><code>HsapDv:0000001</code></a> for <i>life cycle</i> in <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A9606"><code>NCBITaxon:9606</code></a> for <i>Homo sapiens</i>.<br/><br/>
+        Otherwise, this MUST be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/terms?obo_id=UBERON%3A0000105"><code>UBERON:0000105</code></a> for <i>life cycle stage</i> <b>or</b> any term from an imported ontology cross-referenced to it, e.g., <a href="https://www.ebi.ac.uk/ols4/ontologies/hsapdv/terms?obo_id=HsapDv%3A0000000"><code>HsapDv:0000000</code></a> for <i>life cycle stage</i> in <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A9606"><code>NCBITaxon:9606</code></a> for <i>Homo sapiens</i>, excluding <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0000071"><code>UBERON:0000071</code></a> for <i>death stage</i>, and <a href="https://www.ebi.ac.uk/ols4/ontologies/zfs/classes?obo_id=ZFS%3A0000000"><code>ZFS:0000000</code></a> for <i>unknown</i> (<code>"unknown"</code> MUST be used instead).<br/><br/>
           <b>Note 1:</b> When a taxon-specific developmental stage ontology is available for the organism under study, terms from that ontology MUST be preferred over taxon-neutral UBERON terms where a more precise match exists.<br/><br/>
-          <b>Note 2:</b> The value MAY be a combination of terms in ascending lexical order separated by the delimiter <code>" || "</code> with no duplication of terms. This feature is meant to prevent loss of information when multiple samples are pooled but without a way to later demultiplex & assign each cell back to the original pre-pooled sample. For example, for <i>Homo Sapiens</i>, this entry could be <code>"HsapDv:0000124 || HsapDv:0000130"</code> for <code>"30-year-old stage || 36-year-old stage"</code> instead of <code>"HsapDv:0000238"</code> for <code>"fourth decade stage"</code> which would be a unique term, but with loss of information.<br/><br/>
+          <b>Note 2:</b> The value MAY be a combination of terms in ascending lexical order separated by the delimiter <code>" || "</code> with no duplication of terms. This feature is meant to prevent loss of information when multiple samples are pooled but without a way to later demultiplex & assign each cell back to the original pre-pooled sample. For example, for <i>Homo sapiens</i>, this entry could be <code>"HsapDv:0000124 || HsapDv:0000130"</code> for <code>"30-year-old stage || 36-year-old stage"</code> instead of <code>"HsapDv:0000238"</code> for <code>"fourth decade stage"</code> which would be a unique term, but with loss of information.<br/><br/>
           If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i> or one of its descendants, the <code>"na"</code> and <code>"unknown"</code> rules above are unchanged, but Uberon does not cover Viridiplantae: the value MUST instead be the most accurate descendant of <a href="http://browser.planteome.org/amigo/term/PO:0009012"><code>PO:0009012</code></a> for <i>plant structure development stage</i>.<br/><br/>
           The following organism-specific ontologies are recognized. For Metazoa their terms are valid in addition to UBERON; for <i>Viridiplantae</i>, <code>PO:</code> replaces UBERON entirely, as stated above:
           <table><tbody>
@@ -641,7 +666,7 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
           If <code>tissue_type</code> is <code>"cell line"</code>, this MUST be <code>"na"</code>.<br/><br/>
           If unavailable, this MUST be <code>"unknown"</code>.<br/><br/>
           If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A6239"><code>"NCBITaxon:6239"</code></a> for <i>Caenorhabditis elegans</i>, this MUST be <a href="https://www.ebi.ac.uk/ols4/ontologies/pato/classes?obo_id=PATO%3A0000384"><code>"PATO:0000384"</code></a> for <i>male</i> or <a href="https://www.ebi.ac.uk/ols4/ontologies/pato/classes?obo_id=PATO%3A0001340"><code>"PATO:0001340"</code></a> for <i>hermaphrodite</i><br/><br/>
-          If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i> or one of its descendants, or a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A6040"><code>NCBITaxon:6040</code></a> for <i>Porifera</i> or <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A10197"><code>NCBITaxon:10197</code></a> for <i>Ctenophora</i>, a female/male distinction is frequently not applicable to the sampled organism. This MUST then be one of <a href="https://www.ebi.ac.uk/ols4/ontologies/pato/classes?obo_id=PATO%3A0000383"><code>"PATO:0000383"</code></a> for <i>female</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/pato/classes?obo_id=PATO%3A0000384"><code>"PATO:0000384"</code></a> for <i>male</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/pato/classes?obo_id=PATO%3A0001340"><code>"PATO:0001340"</code></a> for <i>hermaphrodite</i>, or <code>"na"</code>. Use <code>"PATO:0001340"</code> for a monoecious plant or a simultaneous hermaphrodite, <code>"na"</code> where the organism has no applicable sex phenotype, and <code>"PATO:0000383"</code> or <code>"PATO:0000384"</code> only for a dioecious plant or a gonochoric individual whose sex was determined. <code>"unknown"</code> MUST NOT be used to mean "not applicable"; it is reserved for a sex that exists but was not recorded.<br/><br/>
+          If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i> or one of its descendants, or a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A6040"><code>NCBITaxon:6040</code></a> for <i>Porifera</i> or <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A10197"><code>NCBITaxon:10197</code></a> for <i>Ctenophora</i>, a female/male distinction is frequently not applicable to the sampled organism. This MUST then be one of <a href="https://www.ebi.ac.uk/ols4/ontologies/pato/classes?obo_id=PATO%3A0000383"><code>"PATO:0000383"</code></a> for <i>female</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/pato/classes?obo_id=PATO%3A0000384"><code>"PATO:0000384"</code></a> for <i>male</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/pato/classes?obo_id=PATO%3A0001340"><code>"PATO:0001340"</code></a> for <i>hermaphrodite</i>, <code>"na"</code>, or <code>"unknown"</code>. Use <code>"PATO:0001340"</code> for a monoecious plant or a simultaneous hermaphrodite, <code>"na"</code> where the organism has no applicable sex phenotype, and <code>"PATO:0000383"</code> or <code>"PATO:0000384"</code> only for a dioecious plant or a gonochoric individual whose sex was determined. <code>"unknown"</code> MUST NOT be used to mean "not applicable"; it is reserved for a sex that exists but was not recorded.<br/><br/>
           Otherwise, this MUST be one of:
           <ul>
             <li><a href="https://www.ebi.ac.uk/ols4/ontologies/pato/classes?obo_id=PATO%3A0000383"><code>"PATO:0000383"</code></a> for  <i>female</i></li>
@@ -704,7 +729,9 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
           <li>
             Each AfPO or HANCESTRO term MUST be a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/hancestro/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FHANCESTRO_0601"><code>"HANCESTRO:0601"</code></a> for <i>ethnicity category</i> or <a href="https://www.ebi.ac.uk/ols4/ontologies/hancestro/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FHANCESTRO_0602"><code>"HANCESTRO:0602"</code></a> for <i>geography-based population category</i>.
           </li>
-            For example, if the terms are <code>"HANCESTRO:0590</code> and <code>HANCESTRO:0580"</code> then the value of <code>self_reported_ethnicity_ontology_term_id</code> MUST be <code>"HANCESTRO:0580 || HANCESTRO:0590"</code>.
+          <li>
+            For example, if the terms are <code>"HANCESTRO:0590"</code> and <code>"HANCESTRO:0580"</code> then the value of <code>self_reported_ethnicity_ontology_term_id</code> MUST be <code>"HANCESTRO:0580 || HANCESTRO:0590"</code>.
+          </li>
         </ul>
       </td>
     </tr>
@@ -731,7 +758,7 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
           This MUST be <code>"na"</code> if the value of <code>self_reported_ethnicity_ontology_term_id</code> is <code>"na"</code>.<br/><br/>
           This MUST be <code>"unknown"</code> if the value of <code>self_reported_ethnicity_ontology_term_id</code> is <code>"unknown"</code>.<br/><br/>
           Otherwise, this MUST be one or more human-readable names for the terms in <code>self_reported_ethnicity_ontology_term_id</code> in the same order separated by the delimiter <code>" || "</code>.<br/><br/>
-          For example, if the value of <code>self_reported_ethnicity_ontology_term_id</code> is <code>"HANCESTRO:0005 || HANCESTRO:0014"</code> then the value of <code>self_reported_ethnicity</code> MUST be <code>"European || Hispanic or Latin American"</code>.
+          For example, if the value of <code>self_reported_ethnicity_ontology_term_id</code> is <code>"HANCESTRO:0580 || HANCESTRO:0590"</code> then the value of <code>self_reported_ethnicity</code> MUST be <code>"Malaysian Chinese || European American"</code>.
         </td>
     </tr>
 </tbody></table>
@@ -754,7 +781,7 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
     <tr>
       <th>Value</th>
       <td>
-          When existing and relevant, this MUST be a controlled value describing the experimentally relevant genetic background of a non human organism, such as strain, stock, cultivar, genotype, ecotype, variety, serovar, or breeding and crossing design. For example, strain can be described using EFO terms such as <code>"EFO:0002742"</code> for <code>"C57BL/6 congenically expressing H2g7 mouse strain"</code>.
+          When existing and relevant, this MUST be a controlled value describing the experimentally relevant genetic background of a non human organism, such as strain, stock, cultivar, genotype, ecotype, variety, serovar, or breeding and crossing design. For example, strain can be described using EFO terms such as <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0002742"><code>"EFO:0002742"</code></a> for <code>"B6.H2_g7"</code> (a C57BL/6 mouse strain congenically expressing H2g7).
       </td>
     </tr>
 </tbody></table>
@@ -926,10 +953,10 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
             <a href="https://www.ebi.ac.uk/ols4/ontologies/chebi/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FCHEBI_50906?lang=en"><code>"CHEBI:50906"</code></a> for <i>role</i> and its descendants
           </li>
         </ul>
-        If the experimental condition is a diet perturbation, then the value MUST include either <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0002755"><code>"EFO:0002755"</code></a> for <i>diet</i> or its most accurate descendant.<br/><br/>
+        If the experimental condition is a diet perturbation, then the value MUST include either <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0002755"><code>"EFO:0002755"</code></a> for <i>diet</i>, its most accurate descendant, or <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0002756"><code>"EFO:0002756"</code></a> for <i>fasting</i>.<br/><br/>
         If the experimental condition is a temperature perturbation, then the value MUST include <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0001702"><code>"EFO:0001702"</code></a> for <i>temperature</i>.<br/><br/>
         If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i> or one of its descendants, the value MAY also include one or more descendants of <a href="http://browser.planteome.org/amigo/term/PECO:0007359"><code>"PECO:0007359"</code></a> for <i>plant experimental condition</i>, covering the biotic and abiotic treatments, growing conditions and study types used in plant experiments (water deficit, red light, photoperiod, soil type, fertiliser, nutrients, growth hormone application). <code>PECO:</code> terms MUST NOT be used for any organism outside Viridiplantae.<br/><br/>
-        No other values MUST be present for experimental conditions. 
+        Other values MUST NOT be present for experimental conditions. 
       </td>
     </tr>
 </tbody></table>
@@ -993,8 +1020,8 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
             </ul>
           and formatted in ascending lexical order separated by the delimiter <code>" || "</code> with no duplication of elements.<br/><br/>
           If <code>experimental_condition_ontology_term_id</code> contains a <code>"CHEBI:"</code> term identifier, then <code>"chemical"</code> MUST be added to the set of values.<br/><br/>
-          If <code>experimental_condition_ontology_term_id</code> contains the <code>"EFO:0002755"</code> term identifier or its descendants, then <code>"diet"</code> MUST be added to the set of values.<br/><br/>
-          If <code>genetic_perturbation_term_id</code> is present and its value is not <code>"na"</code>, then <code>"genetic"</code> MUST be added to the set of values.<br/><br/>
+          If <code>experimental_condition_ontology_term_id</code> contains the <code>"EFO:0002755"</code> term identifier, its descendants, or the <code>"EFO:0002756"</code> term identifier, then <code>"diet"</code> MUST be added to the set of values.<br/><br/>
+          If <code>obs['<a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md#genetic_perturbation_id">genetic_perturbation_id</a>']</code> is present and its value is not <code>"na"</code>, then <code>"genetic"</code> MUST be added to the set of values.<br/><br/>
           If <code>experimental_condition_ontology_term_id</code> contains a <code>"uniprot:"</code> term identifier, then <code>"protein"</code> MUST be added to the set of values.<br/><br/>
           If <code>experimental_condition_ontology_term_id</code> contains the <code>"EFO:0001702"</code> term identifier, then <code>"temperature"</code> MUST be added to the set of values.<br/><br/>
           If <code>experimental_condition_ontology_term_id</code> contains a <code>"PECO:"</code> term identifier, then the set MUST include the matching type: <code>"chemical"</code> for a chemical or nutrient application, <code>"diet"</code> for a nutrient regime, <code>"temperature"</code> for a thermal condition, and <code>"environmental"</code> for any other growing condition or treatment such as photoperiod, light quality, water deficit, soil type or biotic challenge. Where a <code>"PECO:"</code> term matches more than one type, all matching types MUST be added; where it clearly matches none, <code>"environmental"</code> MUST be used. A <code>"PECO:"</code> term therefore never leaves the set empty, and <code>"no perturbations"</code> MUST NOT be used for an observation carrying one.
@@ -1131,7 +1158,7 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
           </tr>
           <tr>
             <td><i>MERFISH</i> [<a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0008992"><code>EFO:0008992</code></a>]</td>
-            <td><code>"na"</code></code></td>
+            <td><code>"na"</code></td>
           </tr>
           <tr>
            <td><i>methylation profiling by high throughput sequencing</i> [<a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0002761"><code>EFO:0002761</code></a>] and its descendants</td>
@@ -1195,6 +1222,8 @@ scFAIR's matrix layer requirements are tailored to optimize data reuse. Because 
 
 The value for each `str` key MUST be a  `numpy.ndarray` of shape `(n_obs, m)`, where `n_obs` is the number of rows in `X` and `m >= 1`.
 
+For spatial assays, the spatial coordinates are stored in `obsm['spatial']`, described in the [spatial schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#spatial).
+
 ### X_{suffix}
 
 <table><tbody>
@@ -1204,9 +1233,9 @@ The value for each `str` key MUST be a  `numpy.ndarray` of shape `(n_obs, m)`, w
       <ul>
         <li>{suffix} MUST be at least one character in length.</li>
         <li>The first character of {suffix} MUST be a letter of the alphabet and the remaining characters MUST be alphanumeric characters, <code>'_'</code>, <code>'-'</code>, or <code>'.'</code> (This is equivalent to the regular expression pattern <code>"^[a-zA-Z][a-zA-Z0-9_.-]*$"</code>.)</li>
-        <li>{suffix} MUST NOT be <code>"spatial"</code>.
+        <li>{suffix} MUST NOT be <code>"spatial"</code>.</li>
       </ul>
-      <b>Note:</b> See also <code><a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#default_embedding">default_embedding</a></code> in <code><a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#uns">uns</a></code>.</td>
+      <b>Note:</b> See also <code><a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#default_embedding">default_embedding</a></code> in <code><a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#uns-dataset-metadata">uns</a></code>.</td>
     </tr>
     <tr>
       <th>Requirement</th>
@@ -1219,11 +1248,11 @@ The value for each `str` key MUST be a  `numpy.ndarray` of shape `(n_obs, m)`, w
     <tr>
       <th>Value</th>
         <td> 
-          If present, this must endorse the following requirements:
+          If present, this MUST meet the following requirements:
           <ul>
             <li>MUST have the same number of rows as <code>X</code> and MUST include at least two columns</li>
-            <li>MUST be a <a href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.kind.html"><code>numpy.dtype.kind</code></a> of <code>"f"</code>, <code>"i"</code>, or "<code>u"</code></li>
-            <li>MUST NOT contain any <a href="https://numpy.org/devdocs/reference/constants.html#numpy.inf">positive infinity (<code>numpy.inf</code>)</a> or <a href="https://numpy.org/devdocs/reference/constants.html#numpy.NINF">negative infinity (<code>numpy.NINF</code>)</a> values</li>
+            <li>MUST be a <a href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.kind.html"><code>numpy.dtype.kind</code></a> of <code>"f"</code>, <code>"i"</code>, or <code>"u"</code></li>
+            <li>MUST NOT contain any <a href="https://numpy.org/devdocs/reference/constants.html#numpy.inf">positive infinity (<code>numpy.inf</code>)</a> or negative infinity (<code>-numpy.inf</code>) values</li>
             <li>MUST NOT contain all <a href="https://numpy.org/devdocs/reference/constants.html#numpy.nan">Not a Number (<code>numpy.nan</code>)</a> values</li>
           </ul>
         </td>
@@ -1259,9 +1288,9 @@ If present, the size of the ndarray stored for a key in `obsp` MUST NOT be zero.
           The index of the <code>pandas.DataFrame</code> MUST contain unique identifiers for features (e.g. gene names). If present, the index of <code>raw.var</code> MUST be identical to the index of <code>var</code>.<br/><br/>
           Here, we accept both genes and ERCC spike-ins. In short, ENSEMBL identifiers are required for genes and <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4978944/">External RNA Controls Consortium (ERCC)</a> identifiers for <a href="https://www.thermofisher.com/document-connect/document-connect.html?url=https%3A%2F%2Fassets.thermofisher.com%2FTFS-Assets%2FLSG%2Fmanuals%2Fcms_086340.pdf&title=VXNlciBHdWlkZTogRVJDQyBSTkEgU3Bpa2UtSW4gQ29udHJvbCBNaXhlcyAoRW5nbGlzaCAp">RNA Spike-In Control Mixes</a> to ensure that all datasets measure the same features and can therefore be integrated.<br/><br/>
           If the feature is a gene then the value MUST be the <code>gene_id</code> attribute from the corresponding <code>organism_ontology_term_id</code>. scFAIR allows gene annotations from any species, and any release present in the Ensembl database.<br/><br/>
-          The Ensembl release and assembly used for gene annotation should also be specified in <a href="#uns-dataset-metadata"><code>uns</code></a> entries <a href="#ensembl_release"><code>ensembl_release</code></a>, and <a href="#ensembl_assembly"><code>ensembl_assembly</code></a>.<br/><br/>
+          The Ensembl release and assembly used for gene annotation MUST also be specified in <a href="#uns-dataset-metadata"><code>uns</code></a> entries <a href="#ensembl_release"><code>ensembl_release</code></a>, and <a href="#ensembl_assembly"><code>ensembl_assembly</code></a>.<br/><br/>
           <b>Note:</b> Version numbers MUST be removed from the <code>gene_id</code> if it is prefixed with <code>"ENS"</code> for <i>Ensembl stable identifier</i>. See <a href="https://ensembl.org/Help/Faq?id=488">I have an Ensembl ID, what can I tell about it from the ID?</a> For example, if the <code>gene_id</code> is <code>“ENSG00000186092.7”</code>, then the value MUST be <code>“ENSG00000186092”</code>.<br/><br/>
-          If the feature is a <a href="https://www.thermofisher.com/document-connect/document-connect.html?url=https%3A%2F%2Fassets.thermofisher.com%2FTFS-Assets%2FLSG%2Fmanuals%2Fcms_086340.pdf&title=VXNlciBHdWlkZTogRVJDQyBSTkEgU3Bpa2UtSW4gQ29udHJvbCBNaXhlcyAoRW5nbGlzaCAp">RNA Spike-In Control Mix</a> then the value MUST be an ERCC Spike-In identifier (e.g. <code>"ERCC-0003"</code>) from <a href="https://assets.thermofisher.com/TFS-Assets/LSG/manuals/cms_095047.txt">cms_095047.txt</a>.<br/>
+          If the feature is a <a href="https://www.thermofisher.com/document-connect/document-connect.html?url=https%3A%2F%2Fassets.thermofisher.com%2FTFS-Assets%2FLSG%2Fmanuals%2Fcms_086340.pdf&title=VXNlciBHdWlkZTogRVJDQyBSTkEgU3Bpa2UtSW4gQ29udHJvbCBNaXhlcyAoRW5nbGlzaCAp">RNA Spike-In Control Mix</a> then the value MUST be an ERCC Spike-In identifier (e.g. <code>"ERCC-00002"</code>) from <a href="https://assets.thermofisher.com/TFS-Assets/LSG/manuals/cms_095047.txt">cms_095047.txt</a>.<br/>
         Of note, in the h5ad file, this is stored as an attribute of <code>var</code> named <code>_index</code>, pointing to an existing <code>var</code> metadata.
         </td>
     </tr>
@@ -1336,7 +1365,7 @@ This column is REQUIRED in the `var` dataframe and if present, in the `raw.var` 
     <tr>
       <th>Value</th>
         <td>
-        Number of base-pairs (bps) usually used for some normalizations such as RPKM. The value should be calculated as the median of the lengths of isoforms, reusing the median calculation from <a href="https://doi.org/10.1093/bioinformatics/btac561">GTFtools: a software package for analyzing various features of gene models.</a>
+        Number of base-pairs (bps) usually used for some normalizations such as RPKM. The value SHOULD be calculated as the median of the lengths of isoforms, reusing the median calculation from <a href="https://doi.org/10.1093/bioinformatics/btac561">GTFtools: a software package for analyzing various features of gene models.</a>
       </td>
     </tr>
 </tbody></table>
@@ -1448,7 +1477,8 @@ This column is REQUIRED in the `var` dataframe and if present, in the `raw.var` 
           It MUST be encoded based on ENSEMBL identifiers, and eventually needs to be updated to:
           <ul>
             <li>Remove their <code>"chr"</code> prefix, if present</li>
-            <li>Rename the mitochondrial designator from <code>"M"</code> (**or any other identifier**) to <code>"MT"</code></li>
+            <li>Rename the mitochondrial designator from <code>"M"</code> (<b>or any other identifier</b>) to <code>"MT"</code></li>
+          </ul>
         </td>
     </tr>
 </tbody></table>
@@ -1463,7 +1493,7 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
 
 ## `uns` (Dataset Metadata)
 
-`uns` is a ordered dictionary with a `str` key. The size of the data stored as a value for a key in `uns` MUST NOT be zero.
+`uns` is an ordered dictionary with a `str` key. The data stored as a value for a key in `uns` MUST be `True`, `False`, `None`, or its size MUST NOT be zero.
 
 ### ensembl_release
 
@@ -1483,7 +1513,7 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
     <tr>
       <th>Value</th>
         <td>
-          The key MUST be the <b>Ensembl</b> release number of the assembly used for gene annotation, e.g. <code>115</code> for <a href="https://ftp.ensembl.org/pub/release-115/">Ensembl r.115</a>.
+          The value MUST be the <b>Ensembl</b> release number of the assembly used for gene annotation, e.g. <code>115</code> for <a href="https://ftp.ensembl.org/pub/release-115/">Ensembl r.115</a>.
         </td>
     </tr>
 </tbody></table>
@@ -1506,7 +1536,7 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
     <tr>
       <th>Value</th>
         <td>
-          The key MUST be the <b>Ensembl</b> assembly name of the assembly used for gene annotation, e.g. <code>"GRCh38.p14"</code> for Homo Sapiens release 115. You can relate for e.g. to this <a href="https://www.ensembl.org/info/website/archives/assembly.html">correspondance table</a>.
+          The value MUST be the <b>Ensembl</b> assembly name of the assembly used for gene annotation, e.g. <code>"GRCh38.p14"</code> for <i>Homo sapiens</i> release 115. You can relate for e.g. to this <a href="https://www.ensembl.org/info/website/archives/assembly.html">correspondance table</a>.
         </td>
     </tr>
 </tbody></table>
@@ -1529,7 +1559,7 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
     <tr>
       <th>Value</th>
         <td>
-          Should be the `"NCBITaxon"` ontology term corresponding to the main organism of the study, e.g. `"NCBITaxon:7227"` for *Drosophila Melanogaster*, `"NCBITaxon:9606"` for *Homo Sapiens*, or `"NCBITaxon:10090"` for <i>Mus musculus<br/>and its descendants</i>.
+          This MUST be the <code>NCBITaxon</code> ontology term corresponding to the main organism of the study, e.g. <code>"NCBITaxon:7227"</code> for <i>Drosophila melanogaster</i>, <code>"NCBITaxon:9606"</code> for <i>Homo sapiens</i>, or <code>"NCBITaxon:10090"</code> for <i>Mus musculus</i> and its descendants.
         </td>
     </tr>
 </tbody></table>
@@ -1629,8 +1659,8 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
 
 ---
 
-​The following keys and values in `uns` are OPTIONAL. If the key is present, then its value MUST NOT be empty.
-​
+The following keys and values in `uns` are OPTIONAL. If the key is present, then its value MUST NOT be empty.
+
 ### analysis_pipeline
 
 <table><tbody>
@@ -1650,7 +1680,7 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
       <th>Value</th>
         <td>
           A JSON entry describing the analysis pipeline used to preprocess (sequencing, alignment, counting) and perform the downstream analysis (filtering, normalization, dimension reduction, integration, clustering, annotation of the clusters) of the dataset.<br/><br/>
-          The JSON file should follow the standard defined in <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_analysis_json.md"><code>schema_analysis_json.md</code></a>.<br/><br/>
+          The JSON MUST follow the standard defined in <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_analysis_json.md"><code>schema_analysis_json.md</code></a>.<br/><br/>
           The goal of this field is to better understand how the results were obtained and also to enhance reproducibility.
         </td>
     </tr>
@@ -1698,7 +1728,7 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
     <tr>
       <th>Value</th>
         <td>
-          Publication DOI url associated with the dataset.
+          This MUST be the DOI URL of the publication associated with the dataset, e.g. <code>"https://doi.org/10.xxxx/xxxxx"</code>.
         </td>
     </tr>
 </tbody></table>
@@ -1730,7 +1760,7 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
         For example, if <code>cell_type_ontology_term_id</code> includes two categories:<br/><br/>
         <samp>anndata.obs.cell_type_ontology_term_id.cat.categories.values</samp><br/><br/>
         <samp>array(['CL:0000057', 'CL:0000115'], dtype='object')</samp><br/><br/>
-        then <code>cell-type_ontology_term_id_colors</code> MUST contain two or more colors such as:<br/><br/>
+        then <code>cell_type_ontology_term_id_colors</code> MUST contain two or more colors such as:<br/><br/>
         <samp>['aqua' 'blueviolet']</samp><br/><br/>where <code>'aqua'</code> is the color assigned to <code>'CL:0000057'</code> and <code>'blueviolet'</code> is the color assigned to<br/> <code>'CL:0000115'</code>.<br/><br/>
         All elements in the <code>ndarray</code> MUST use the same color model, limited to:
           <table>
@@ -1821,7 +1851,7 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * Added plants (PO, PSO, TO, PECO) and other invertebrate ontologies (HAO, CTENO, CEPH, PORO).
 * Moved the **Important note on types** section to the [General Requirements](#general-requirements) section. Expanding on the difference between reported Python types and HDF5 inner typing
 * **Required Gene Annotations**
-  * This section was removed, but its content was moved to the [`index`](#index) subsection of [`var` and `raw.var`](#var-and-rawvar-gene-metadata) section where it immediately applies
+  * This section was removed, but its content was moved to the [`index`](#index-1) subsection of [`var` and `raw.var`](#var-and-rawvar-gene-metadata) section where it immediately applies
   * CZI CELLxGENE schema only handles certain Taxons, and specify a fixed Ensembl release for each species that they "attach" to the schema version as fixed. scFAIR allows gene annotations from any Ensembl species, and any release present in the [Ensembl database](https://www.ensembl.org/index.html). You can check available species from [species.json](https://ftp.ebi.ac.uk/pub/ensemblorganisms/species.json)
   * Removed GENCODE from authorized gene names. Only Ensembl is allowed
 * [`X` (Matrix layers)](#x-matrix-layers)
@@ -1849,18 +1879,46 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
 * [`uns`](#uns-dataset-metadata) (Dataset Metadata)
   * Moved this entire section after [`var` and `raw.var`](#var-and-rawvar-gene-metadata), I think it was misplaced before.
   * Added [`ensembl_release`](#ensembl_release) to inform on the Ensembl release used for gene annotation, since scFAIR allows all available species in Ensembl
-  * Added, then removed [`ensembl_database`](#ensembl_database) to inform on the Ensembl database used for gene annotation, since scFAIR allows all available species in Ensembl. Since the new Ensembl database does not separate the species as before.
+  * Added, then removed `ensembl_database` to inform on the Ensembl database used for gene annotation, since scFAIR allows all available species in Ensembl. Since the new Ensembl database does not separate the species as before.
   * Added [`ensembl_assembly`](#ensembl_assembly) to inform on the Ensembl assembly used for gene annotation, since scFAIR allows all available species in Ensembl
   * Added [`analysis_pipeline`](#analysis_pipeline) entry to store the analysis and annotation pipeline, as a JSON. The JSON schema itself is described in ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_analysis_json.md)
   * Removed `is_pre_analysis` as it is specific for CELLxGENE collection handling
-  * Moved <code>genetic_perturbations</code>, <code>genetic_perturbations[<i>id</i>]</code>, <code>genetic_perturbations[<i>id</i>]['role']</code>, <code>genetic_perturbations[<i>id</i>]['protospacer_sequence']</code>, <code>genetic_perturbations[<i>id</i>]['protospacer_adjacent_motif']</code>, <code>genetic_perturbations[<i>id</i>]['derived_genomic_regions']</code>, <code>genetic_perturbations[<i>id</i>]['derived_features']</code>, and <code>genetic_perturbations[<i>id</i>]['derived_features'][<i>feature_id</i>]</code> to perturb-specific schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR/edit/main/schema/7.1.0/schema_perturb.md#genetic_perturbations)
-  * Moved <code>spatial</code>, <code>spatial[<i>library_id</i>]</code>, <code>spatial[<i>library_id</i>]['is_single']</code>, <code>spatial[<i>library_id</i>]['images']</code>, <code>spatial[<i>library_id</i>]['images']['fullres']</code>, <code>spatial[<i>library_id</i>]['images']['hires']</code>, <code>spatial[<i>library_id</i>]['scalefactors']</code>, <code>spatial[<i>library_id</i>]['scalefactors']['spot_diameter_fullres']</code>, and <code>spatial[<i>library_id</i>]['scalefactors']['tissue_hires_scalef']</code> to spatial-specific schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR/edit/main/schema/7.1.0/schema_spatial.md#spatial)
+  * Moved <code>genetic_perturbations</code>, <code>genetic_perturbations[<i>id</i>]</code>, <code>genetic_perturbations[<i>id</i>]['role']</code>, <code>genetic_perturbations[<i>id</i>]['protospacer_sequence']</code>, <code>genetic_perturbations[<i>id</i>]['protospacer_adjacent_motif']</code>, <code>genetic_perturbations[<i>id</i>]['derived_genomic_regions']</code>, <code>genetic_perturbations[<i>id</i>]['derived_features']</code>, and <code>genetic_perturbations[<i>id</i>]['derived_features'][<i>feature_id</i>]</code> to perturb-specific schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md#genetic_perturbations)
+  * Moved <code>spatial</code>, <code>spatial[<i>library_id</i>]</code>, <code>spatial['is_single']</code>, <code>spatial[<i>library_id</i>]['images']</code>, <code>spatial[<i>library_id</i>]['images']['fullres']</code>, <code>spatial[<i>library_id</i>]['images']['hires']</code>, <code>spatial[<i>library_id</i>]['scalefactors']</code>, <code>spatial[<i>library_id</i>]['scalefactors']['spot_diameter_fullres']</code>, and <code>spatial[<i>library_id</i>]['scalefactors']['tissue_hires_scalef']</code> to spatial-specific schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#spatial-1)
   * Modified `{column}_colors` so that anything can be edited by the data submitter or curator, and everything is thus optional.
   * Modified `organism_ontology_term_id` to allow any species
-  * Modified `citation` so that it contains only the DOI. Made this field Optional
+  * Modified `citation` so that it contains only the DOI URL of the publication (instead of the full citation text generated by CELLxGENE). Made this field OPTIONAL
 * Move scTAC-seq assets to atac-specific schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#scatac-seq-assets)
 * Created the analysis-specific schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_analysis_json.md) in JSON, for storing the analysis and annotation pipeline. The JSON entry itself is stored in uns/[`analysis_pipeline`](#analysis_pipeline)
 * Changed the format of the tables, specifically Annotator -> Requirement, and created a specific field for the type, instead of merging with Value
+* Restored CELLxGENE rules that had been lost when splitting the schema:
+  * The assay-specific [`X` (Matrix layers)](#x-matrix-layers) requirements for scRNA-seq (UMI and non-UMI) assays
+  * The `tissue_ontology_term_id` exclusions of cell terms (`CL:0000000`, `FBbt:00007002`, `ZFA:0009000`, `WBbt:0004017` and their descendants), `WBbt:0006803` *Nucleus*, the WBbt sex terms and `ZFA:0001093` *unspecified*
+  * The `development_stage_ontology_term_id` exclusions of `UBERON:0000071` *death stage* and `ZFS:0000000` *unknown*
+  * The `uns` rule allowing `True`, `False` and `None` values
+* Synchronized with the final (approved) CELLxGENE schema v7.1.0:
+  * Spatial rules now accept any descendant of `EFO:0920001` for *bead-based spatial transcriptomics* (e.g. *Slide-seqV2*, *Curio Seeker*) instead of an exact match on `EFO:0030062` for *Slide-seqV2*
+  * Diet perturbations now also accept `EFO:0002756` for *fasting*, which maps to `"diet"` in `perturbation_types`
+  * Updated the ontology releases in [Appendix B](#appendix-b-relevant-ontologies) to those pinned by CELLxGENE v7.1.0 (CL, Cellosaurus, CHEBI, EFO, FBbt, FBdv, HANCESTRO, MONDO, NCBITaxon, Uberon and its multi-species products, UniProt, ZFA), and added the Xenopus Anatomy Ontology (XAO)
+* Fixed typos, broken links, malformed HTML and incorrect examples (ontology IDs and labels), and made `cell_type` REQUIRED like `cell_type_ontology_term_id`
+* Allowed `FBbt:` and `FBdv:` terms for any descendant of `NCBITaxon:7147` for *Diptera* (previously *Drosophila melanogaster* only, plus *Aedes aegypti* for `FBdv:`)
+* File formats (see [General Requirements](#general-requirements)):
+  * Spatial datasets MAY be submitted as AnnData-Zarr stores, with the same content as `.h5ad` files (['schema_spatial.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#file-formats))
+  * Paired RNA + ATAC datasets SHOULD be submitted as `.h5mu` (MuData) files, described in the new multiome schema (['schema_multiome.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md))
+* `assay_ontology_term_id` now also accepts descendants of `EFO:0920105` for *spatial molecular profiling assay* (e.g. *Xenium*), which EFO does not place under *assay by molecule*
+* atac schema (['schema_atac.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md)):
+  * A fragments file is now REQUIRED for all scATAC-seq datasets, paired or unpaired, for any organism
+  * Unpaired scATAC-seq `.h5ad` files now store peak or tile counts (instead of a gene activity matrix), with new `var` rules for genomic-region features
+  * Chromosome names and lengths are now taken from the Ensembl assembly declared in `uns['ensembl_assembly']` (Ensembl naming, e.g. `"1"`, `"MT"`), replacing the GENCODE human and mouse chromosome tables
+  * The fragments file MUST be position-sorted and bgzip-compressed by the submitter (previously generated by CELLxGENE Discover)
+* spatial schema (['schema_spatial.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md)):
+  * Restored the CELLxGENE `X` requirements for Visium
+  * Added requirements for spatial assays other than Visium spot-based and bead-based assays (e.g. Visium HD, Xenium, MERFISH, CosMx, Stereo-seq): `obs['spatial_library_id']`, `uns['spatial']['coordinate_unit']`, multiple libraries, `scalefactors['microns_per_pixel']`
+  * Added cell segmentation polygons in `uns['spatial'][library_id]['segmentation']` (GeoArrow layout), linked to observations by `obs['segment_id']`
+  * Specified the column order of `obsm['spatial']` (x, then y)
+* perturb schema (['schema_perturb.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md)):
+  * Allowed any organism, with `derived_genomic_regions` and `derived_features` computed against the Ensembl release and assembly of the dataset, and made them OPTIONAL
+  * Added `intended_features` from the final CELLxGENE schema v7.1.0
 
 ## Appendix B. Relevant ontologies
 
@@ -1868,31 +1926,32 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
 |:--|:--|:--|:--|
 | [C. elegans Development Ontology] | WBls: |  [2025-08-12 WS298](https://github.com/obophenotype/c-elegans-development-ontology/releases/tag/v2025-08-12) | [wbls.owl](https://github.com/obophenotype/c-elegans-development-ontology/blob/v2025-08-12/wbls.owl) |
 | [C. elegans Gross Anatomy Ontology] | WBbt: | [2025-08-18 WS298](https://github.com/obophenotype/c-elegans-gross-anatomy-ontology/releases/tag/v2025-08-18) | [wbbt.owl](https://github.com/obophenotype/c-elegans-gross-anatomy-ontology/blob/v2025-08-18/wbbt.owl) |
-| [Cell Ontology] | CL: |  [2025-07-30](https://github.com/obophenotype/cell-ontology/releases/tag/v2025-07-30) | [cl.owl](https://github.com/obophenotype/cell-ontology/releases/download/v2025-07-30/cl.owl)|
-| [Cellosaurus] | CVCL_ | 53.0 | [cellosaurus.obo ](https://ftp.expasy.org/databases/cellosaurus/cellosaurus.obo)_(Cellosaurus may replace this download with a newer release. Previous releases are <b>unavailable</b>. )_  |
+| [Cell Ontology] | CL: |  [2026-03-26](https://github.com/obophenotype/cell-ontology/releases/tag/v2026-03-26) | [cl.owl](https://github.com/obophenotype/cell-ontology/releases/download/v2026-03-26/cl.owl)|
+| [Cellosaurus] | CVCL_ | 55.0 | [cellosaurus.obo ](https://ftp.expasy.org/databases/cellosaurus/cellosaurus.obo)_(Cellosaurus may replace this download with a newer release. Previous releases are <b>unavailable</b>. )_  |
 | [Cephalopod Ontology] | CEPH: | [2016-01-12](https://github.com/obophenotype/cephalopod-ontology/releases/tag/v2016-01-12) _(OBO Foundry status: **inactive**)_ | [ceph.owl](http://purl.obolibrary.org/obo/ceph.owl) |
-| [Chemical Entities of Biological Interest] | CHEBI: | [2026-01-06](https://ftp.ebi.ac.uk/pub/databases/chebi/ontology/)<br/>248 | [chebi-lite.owl](https://ftp.ebi.ac.uk/pub/databases/chebi/ontology/chebi_lite.owl.gz) _(CHEBI may replace this download with a newer release. Previous releases are [available](https://ftp.ebi.ac.uk/pub/databases/chebi/archive/). )_ |
+| [Chemical Entities of Biological Interest] | CHEBI: | [2026-05-01](https://ftp.ebi.ac.uk/pub/databases/chebi/ontology/) | [chebi-lite.owl](https://ftp.ebi.ac.uk/pub/databases/chebi/ontology/chebi_lite.owl.gz) _(CHEBI may replace this download with a newer release. Previous releases are [available](https://ftp.ebi.ac.uk/pub/databases/chebi/archive/). )_ |
 | [Ctenophore Ontology] | CTENO: | [2016-10-19](https://github.com/obophenotype/ctenophore-ontology/releases/tag/v2016-10-19) | [cteno.owl](http://purl.obolibrary.org/obo/cteno.owl) |
-| [Drosophila Anatomy Ontology] | FBbt: | [2025-08-07](https://github.com/FlyBase/drosophila-anatomy-developmental-ontology/releases/tag/v2025-08-07)| [fbbt.owl](https://github.com/FlyBase/drosophila-anatomy-developmental-ontology/releases/download/v2025-08-07/fbbt.owl) |
-| [Drosophila Development Ontology] | FBdv: | [2025-05-29](https://github.com/FlyBase/drosophila-developmental-ontology/releases/tag/v2025-05-29) | [fbdv.owl](https://github.com/FlyBase/drosophila-developmental-ontology/releases/download/v2025-05-29/fbdv.owl) |
-| [Experimental Factor Ontology] | EFO: | [2025-09-15 EFO 3.82.0](https://github.com/EBISPOT/efo/releases/tag/v3.82.0) | [efo.owl](https://github.com/EBISPOT/efo/releases/download/v3.82.0/efo.owl) |
-| [Human Ancestry Ontology] | AfPO:<br/>HANCESTRO: | [2025-04-01](https://github.com/EBISPOT/hancestro/releases/tag/v2025-04-01) | [hancestro.owl](https://github.com/EBISPOT/hancestro/blob/v2025-04-01/hancestro.owl) |
+| [Drosophila Anatomy Ontology] | FBbt: | [2026-04-03](https://github.com/FlyBase/drosophila-anatomy-developmental-ontology/releases/tag/v2026-04-03)| [fbbt.owl](https://github.com/FlyBase/drosophila-anatomy-developmental-ontology/releases/download/v2026-04-03/fbbt.owl) |
+| [Drosophila Development Ontology] | FBdv: | [2026-04-02](https://github.com/FlyBase/drosophila-developmental-ontology/releases/tag/v2026-04-02) | [fbdv.owl](https://github.com/FlyBase/drosophila-developmental-ontology/releases/download/v2026-04-02/fbdv.owl) |
+| [Experimental Factor Ontology] | EFO: | [2026-05-18 EFO 3.90.0](https://github.com/EBISPOT/efo/releases/tag/v3.90.0) | [efo.owl](https://github.com/EBISPOT/efo/releases/download/v3.90.0/efo.owl) |
+| [Human Ancestry Ontology] | AfPO:<br/>HANCESTRO: | [2025-10-14](https://github.com/EBISPOT/hancestro/releases/tag/v2025-10-14) | [hancestro.owl](https://github.com/EBISPOT/hancestro/blob/v2025-10-14/hancestro.owl) |
 | [Human Developmental Stages] |  HsapDv: | [2025-01-23](https://github.com/obophenotype/developmental-stage-ontologies/releases/tag/v2025-01-23) | [hsapdv.owl](https://github.com/obophenotype/developmental-stage-ontologies/releases/download/v2025-01-23/hsapdv.owl) |
 | [Hymenoptera Anatomy Ontology] | HAO: | [2023-06-01](https://github.com/hymao/hao/releases/tag/v2023-06-01) | [hao.owl](http://purl.obolibrary.org/obo/hao.owl) |
-| [Mondo Disease Ontology] | MONDO: | [2025-09-02](https://github.com/monarch-initiative/mondo/releases/tag/v2025-09-02) | [mondo.owl](https://github.com/monarch-initiative/mondo/releases/download/v2025-09-02/mondo.owl) |
+| [Mondo Disease Ontology] | MONDO: | [2026-05-05](https://github.com/monarch-initiative/mondo/releases/tag/v2026-05-05) | [mondo.owl](https://github.com/monarch-initiative/mondo/releases/download/v2026-05-05/mondo.owl) |
 | [Mouse Developmental Stages]| MmusDv: | [2025-01-23](https://github.com/obophenotype/developmental-stage-ontologies/releases/tag/v2025-01-23) | [mmusdv.owl](https://github.com/obophenotype/developmental-stage-ontologies/releases/download/v2025-01-23/mmusdv.owl) |
-| [NCBI organismal classification] |  NCBITaxon: | [2025-09-11](https://github.com/obophenotype/ncbitaxon/releases/tag/v2025-09-11) | [ncbitaxon.owl](https://github.com/obophenotype/ncbitaxon/releases/download/v2025-09-11/ncbitaxon.owl.gz) |
+| [NCBI organismal classification] |  NCBITaxon: | [2026-05-13](https://github.com/obophenotype/ncbitaxon/releases/tag/v2026-05-13) | [ncbitaxon.owl](https://github.com/obophenotype/ncbitaxon/releases/download/v2026-05-13/ncbitaxon.owl.gz) |
 | [Phenotype And Trait Ontology] | PATO: | [2025-05-14](https://github.com/pato-ontology/pato/releases/tag/v2025-05-14) | [pato.owl](https://github.com/pato-ontology/pato/blob/v2025-05-14/pato.owl)  |
 | [Plant Experimental Conditions Ontology] | PECO: | [2025-12-02](https://github.com/Planteome/plant-experimental-conditions-ontology/releases/tag/v2025-12-02) | [peco.owl](https://github.com/Planteome/plant-experimental-conditions-ontology/blob/v2025-12-02/peco.owl) |
 | [Plant Ontology] | PO: | [2026-01-09](https://github.com/Planteome/plant-ontology/releases/tag/v2026-01-09) | [po.owl](https://github.com/Planteome/plant-ontology/blob/v2026-01-09/po.owl) |
 | [Plant Stress Ontology] | PSO: | [2026-01-08](https://github.com/Planteome/plant-stress-ontology/releases/tag/v2026-01-08) | [pso.owl](https://github.com/Planteome/plant-stress-ontology/blob/v2026-01-08/pso.owl) |
 | [Plant Trait Ontology] | TO: | [2026-01-14](https://github.com/Planteome/plant-trait-ontology/releases/tag/v2026-01-14) | [to.owl](https://github.com/Planteome/plant-trait-ontology/blob/v2026-01-14/to.owl) |
 | [Porifera Ontology] | PORO: | [2016-10-06](https://github.com/obophenotype/porifera-ontology/releases/tag/v2016-10-06) | [poro.owl](http://purl.obolibrary.org/obo/poro.owl) |
-| [Uberon multi-species anatomy ontology] |  UBERON: | [2025-08-15](https://github.com/obophenotype/uberon/releases/tag/v2025-08-15) | [uberon.owl](https://github.com/obophenotype/uberon/releases/download/v2025-08-15/uberon.owl) |
-| [Uberon composite metazoan ontology] | UBERON:, CL:, and taxon-specific prefixes from imported ontologies | [2025-08-15](https://github.com/obophenotype/uberon/releases/tag/v2025-08-15) | [composite-metazoan.owl](https://github.com/obophenotype/uberon/releases/download/v2025-08-15/composite-metazoan.owl) |
-| [Uberon collected metazoan ontology] | UBERON:, CL:, and taxon-specific prefixes from imported ontologies | [2025-08-15](https://github.com/obophenotype/uberon/releases/tag/v2025-08-15) | [collected-metazoan.owl](https://github.com/obophenotype/uberon/releases/download/v2025-08-15/collected-metazoan.owl) |
-| [UniProt Knowledgebase] | uniprot: | [08-Oct-2025](https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/)<br/>2025_04 | [uniprot_sprot.xml](https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.xml.gz) _(UniProt may replace this download with a newer release. Previous releases are [available](https://ftp.uniprot.org/pub/databases/uniprot/previous_major_releases/).)_ | 
-| [Zebrafish Anatomy Ontology] | ZFA:<br/>ZFS: | [2025-09-05](https://github.com/ZFIN/zebrafish-anatomical-ontology/releases/tag/v2025-09-05) | [zfa.owl](https://github.com/ZFIN/zebrafish-anatomical-ontology/blob/v2025-09-05/zfa.owl) |
+| [Uberon multi-species anatomy ontology] |  UBERON: | [2026-04-01](https://github.com/obophenotype/uberon/releases/tag/v2026-04-01) | [uberon.owl](https://github.com/obophenotype/uberon/releases/download/v2026-04-01/uberon.owl) |
+| [Uberon composite metazoan ontology] | UBERON:, CL:, and taxon-specific prefixes from imported ontologies | [2026-04-01](https://github.com/obophenotype/uberon/releases/tag/v2026-04-01) | [composite-metazoan.owl](https://github.com/obophenotype/uberon/releases/download/v2026-04-01/composite-metazoan.owl) |
+| [Uberon collected metazoan ontology] | UBERON:, CL:, and taxon-specific prefixes from imported ontologies | [2026-04-01](https://github.com/obophenotype/uberon/releases/tag/v2026-04-01) | [collected-metazoan.owl](https://github.com/obophenotype/uberon/releases/download/v2026-04-01/collected-metazoan.owl) |
+| [UniProt Knowledgebase] | uniprot: | [28-Jan-2026](https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/)<br/>2026_01 | [uniprot_sprot.xml](https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.xml.gz) _(UniProt may replace this download with a newer release. Previous releases are [available](https://ftp.uniprot.org/pub/databases/uniprot/previous_major_releases/).)_ | 
+| [Xenopus Anatomy Ontology] | XAO: | [2024-09-03](https://github.com/xenopus-anatomy/xao/releases/tag/v2024-09-03) | [xenopus_anatomy.owl](https://github.com/xenopus-anatomy/xao/blob/v2024-09-03/xenopus_anatomy.owl) |
+| [Zebrafish Anatomy Ontology] | ZFA:<br/>ZFS: | [2026-03-31](https://github.com/ZFIN/zebrafish-anatomical-ontology/releases/tag/v2026-03-31) | [zfa.owl](https://github.com/ZFIN/zebrafish-anatomical-ontology/blob/v2026-03-31/zfa.owl) |
 
 [C. elegans Development Ontology]: https://obofoundry.org/ontology/wbls.html
 
@@ -1932,6 +1991,8 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
 
 [Zebrafish Anatomy Ontology]: https://obofoundry.org/ontology/zfa.html
 
+[Xenopus Anatomy Ontology]: https://obofoundry.org/ontology/xao.html
+
 [Cephalopod Ontology]: https://obofoundry.org/ontology/ceph.html
 
 [Ctenophore Ontology]: https://obofoundry.org/ontology/cteno.html
@@ -1964,7 +2025,7 @@ Terms from a clade-specific ontology MUST NOT be used for an organism outside th
 |:--|:--|:--|:--|:--|:--|:--|
 | Taxon-neutral core | *any* | — | `UBERON:` | `tissue_ontology_term_id`, `development_stage_ontology_term_id` | `UBERON:0001062`, `UBERON:0000105` | core |
 | Taxon-neutral core | *any* | — | `CL:` | `cell_type_ontology_term_id` | `CL:0000000` | core |
-| Taxon-neutral core | *any* | — | `MONDO:`, `PATO:` | `disease_ontology_term_id`, `sex_ontology_term_id` | `MONDO:0000001` | n/a |
+| Taxon-neutral core | *any* | — | `MONDO:`, `PATO:` | `disease_ontology_term_id`, `sex_ontology_term_id` | `MONDO:0000001`, `MONDO:0021178`, `PATO:0000461` (disease); see field (sex) | n/a |
 | Taxon-neutral core | *any* | — | `EFO:`, `CHEBI:`, `uniprot:` | `experimental_condition_ontology_term_id` | see field | n/a |
 | Metazoa | *Homo sapiens* | `NCBITaxon:9606` | `HsapDv:` | development stage | `UBERON:0000105` | via `collected-lifestages` |
 | Metazoa | *Mus musculus* | `NCBITaxon:10090` |  `MmusDv:` | development stage | `UBERON:0000105` | yes |
