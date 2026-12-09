@@ -2,16 +2,15 @@
 
 ## Description
 This repo contains all scFAIR schemas for storing single-cell metadata.
-In particular, we splitted the schema into:
+In particular, we split the schema into:
 - **core**: Main schema, applicable to any single cell modality
+- **analysis_json**: JSON schema describing the analysis pipeline (software, versions, parameters, Docker/conda environments), stored in `uns['analysis_pipeline']` of the **core** schema
 - **spatial**: Extension of the core schema, for spatial data (Visium, Visium HD, Xenium, MERFISH, ...), stored as `.h5ad` or AnnData-Zarr, with optional cell segmentation
+- **perturb**: Extension of the core schema, for perturbation datasets (CRISPR screens, perturb-seq, ...)
 - **atac**: Extension of the core schema, for scATAC-seq datasets (with the REQUIRED fragments file)
 - **multiome**: Extension of the core schema, for paired RNA + ATAC datasets stored as `.h5mu` (MuData)
-- **perturbation**: Extension of the core schema for perturbational datasets
 
-We also added a **analysis_pipeline** JSON schema for storing the analytical pipeline within the **core** schema.
-
-Of note, initial 7.1.0 schema was forked from release 7.1.0 from [CZI CELLxGENE schema](https://github.com/chanzuckerberg/single-cell-curation/tree/main/schema)
+Of note, the 7.1.0 schema was forked from the [CZI CELLxGENE schema](https://github.com/chanzuckerberg/single-cell-curation/tree/main/schema) 7.1.0 draft and synchronized with the final 7.1.0 release (see [schema/7.1.0/README.md](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/README.md)).
 
 ## Validator
 We implemented a validator in [ASAP](https://asap-test.epfl.ch/compliance/file-check) where you can submit your dataset for compliance check and correction.
