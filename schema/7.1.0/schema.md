@@ -1599,7 +1599,7 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
     <tr>
       <th>Value</th>
       <td>
-        This MUST be <code>"https://github.com/scFAIR/scFAIR/edit/main/schema/7.1.0/schema.md"</code>.
+        This MUST be a valid schema e.g. the current one <code>"https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md"</code>.
       </td>
     </tr>
 </tbody></table>
@@ -1622,7 +1622,7 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
     <tr>
       <th>Value</th>
       <td>
-        This MUST be <code>"7.1.0+scfair1.0"</code>.
+        This MUST be a valid schema version e.g. the current one <code>"7.1.0+scfair1.0"</code>.
       </td>
     </tr>
 </tbody></table>
