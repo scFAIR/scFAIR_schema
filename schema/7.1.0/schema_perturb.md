@@ -20,6 +20,12 @@ The scFAIR schema is split into multiple parts, to differentiate the metadata sp
 - The **atac** schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md) describes the additional and modified metadata that are specific to scATAC-seq datasets, including the REQUIRED fragments file.
 - The **multiome** schema ['schema_multiome.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md) describes how paired RNA + ATAC datasets are stored in the `.h5mu` (MuData) format.
 
+## Scope
+
+This schema applies to datasets in which any observation received a CRISPR perturbation with a Cas9-type guide (a protospacer followed by a 3' protospacer adjacent motif). Other genetic perturbations (Cas12a guides, RNAi, ORF overexpression) are not yet supported: a dataset with only such perturbations is out of the scope of this schema and MUST NOT use its fields, and its `perturbation_types` does not include `"genetic"`, which the core schema adds only through [`obs['genetic_perturbation_id']`](#genetic_perturbation_id). Unless stated otherwise below, all the requirements of the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) apply.
+
+For datasets with a Cas9-type CRISPR perturbation, [`obs['genetic_perturbation_id']`](#genetic_perturbation_id) and [`uns['genetic_perturbations']`](#genetic_perturbations) are both REQUIRED. For other datasets, they MUST NOT be present.
+
 ## `obs` (Cell Metadata)
 
 `obs` is a [`pandas.DataFrame`](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html).
@@ -35,7 +41,7 @@ The scFAIR schema is split into multiple parts, to differentiate the metadata sp
     </tr>
     <tr>
       <th>Requirement</th>
-      <td>REQUIRED if <code>uns['genetic_perturbations']</code> is present; otherwise this key MUST NOT be present.</td>
+      <td>REQUIRED if any observation of the dataset received a Cas9-type CRISPR perturbation (see <a href="#scope">Scope</a>); otherwise, this key MUST NOT be present.</td>
     </tr>
     <tr>
       <th>Type</th>
@@ -44,7 +50,7 @@ The scFAIR schema is split into multiple parts, to differentiate the metadata sp
     <tr>
       <th>Value</th>
         <td>
-         The corresponding <code>organism_ontology_term_id</code> MAY be any organism.<br><br>
+         The corresponding <code>organism_ontology_term_id</code> MAY be any organism allowed by the core <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#organism_ontology_term_id"><code>organism_ontology_term_id</code></a> (Metazoa or Viridiplantae).<br><br>
          The value MUST be either <code>"na"</code> or one or more genetic perturbation identifiers in ascending lexical order separated by the delimiter <code>" || "</code> with no duplication of identifiers. Each identifier MUST match a <code>uns['genetic_perturbations'][<i>id</i>]</code>. If the corresponding value of <code>genetic_perturbation_strategy</code> is <code>"control"</code>, then the value of the role in <code>uns['genetic_perturbations'][<i>id</i>]['role']</code> for each matching <code>uns['genetic_perturbations'][<i>id</i>]</code> MUST be <code>"control"</code>.<br><br>At least one observation MUST NOT be <code>"na"</code>.
         </td>
     </tr>
@@ -76,6 +82,7 @@ The scFAIR schema is split into multiple parts, to differentiate the metadata sp
             <li><code>"CRISPR knockout mutant"</code> describes F0 (founder generation) samples and does not include subsequent generations of homozygous mutants.</li>
             <li><code>"CRISPR knockout screen"</code></li>
          </ul>
+         If every perturbation referenced in the corresponding value of <code>obs['genetic_perturbation_id']</code> has the role <code>"control"</code> in <code>uns['genetic_perturbations'][<i>id</i>]['role']</code>, then the value MUST be <code>"control"</code>. The core <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#perturbation_types"><code>perturbation_types</code></a> of such an observation still contains <code>"genetic"</code>.
         </td>
     </tr>
 </tbody></table>
@@ -96,7 +103,7 @@ The scFAIR schema is split into multiple parts, to differentiate the metadata sp
     </tr>
     <tr>
       <th>Requirement</th>
-      <td>REQUIRED if <code>obs['genetic_perturbation_id']</code> is present; otherwise, this key MUST NOT be present.</td>
+      <td>REQUIRED if any observation of the dataset received a Cas9-type CRISPR perturbation (see <a href="#scope">Scope</a>); otherwise, this key MUST NOT be present.</td>
     </tr>
     <tr>
       <th>Type</th>
@@ -222,7 +229,7 @@ The scFAIR schema is split into multiple parts, to differentiate the metadata sp
     <tr>
       <th>Value</th>
         <td>
-          The protospacer adjacent motif (PAM) MUST be matched at the end of the <code>genetic_perturbations[<i>id</i>]['protospacer_sequence']</code>. Its value MUST be formatted as <code>"3' <b>MOTIF</b>"</code> such as <code>"3' NGG"</code>.<br/><br/><b>MOTIF</b> MUST be the protospacer adjacent motif (PAM) for the <code>genetic_perturbations[<i>id</i>]</code>. Its value MUST be an ASCII string composed only of the characters 'A', 'B', 'C', 'D', 'G', 'H', 'K', 'M', 'N', 'R', 'S', 'T', 'V', 'W', or 'Y' which represent the nucleotide base codes defined in <a href="https://academic.oup.com/nar/article/13/9/3021/2381659">Nomenclature for incompletely specified bases in nucleic acid sequences: recommendations 1984</a>. <b>MOTIF</b> MUST contain at least one character.
+          The protospacer adjacent motif (PAM) MUST be matched immediately 3' of the protospacer (<code>genetic_perturbations[<i>id</i>]['protospacer_sequence']</code>) in the target DNA. Its value MUST be formatted as <code>"3' <b>MOTIF</b>"</code> such as <code>"3' NGG"</code>.<br/><br/><b>MOTIF</b> MUST be the protospacer adjacent motif (PAM) for the <code>genetic_perturbations[<i>id</i>]</code>. Its value MUST be an ASCII string composed only of the characters 'A', 'B', 'C', 'D', 'G', 'H', 'K', 'M', 'N', 'R', 'S', 'T', 'V', 'W', or 'Y' which represent the nucleotide base codes defined in <a href="https://academic.oup.com/nar/article/13/9/3021/2381659">Nomenclature for incompletely specified bases in nucleic acid sequences: recommendations 1984</a>. <b>MOTIF</b> MUST contain at least one character.
         </td>
     </tr>
 </tbody></table>
@@ -234,7 +241,7 @@ The genomic regions and features below MUST be computed against the Ensembl refe
 * the genome FASTA is the Ensembl <code>dna.primary_assembly</code> FASTA if Ensembl provides one for this species, otherwise the <code>dna.toplevel</code> FASTA (e.g. <a href="https://ftp.ensembl.org/pub/release-115/fasta/homo_sapiens/dna/">Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz</a> for <i>Homo sapiens</i>, release 115);
 * the gene annotation is the Ensembl GTF of the same species and release (e.g. <a href="https://ftp.ensembl.org/pub/release-115/gtf/homo_sapiens/">Homo_sapiens.GRCh38.115.gtf.gz</a>), i.e. the same annotation as the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#index-1"><code>var</code> index</a>.
 
-For species hosted by <a href="https://ensemblgenomes.org/">Ensembl Genomes</a>, the equivalent files of that division and release apply.
+For species hosted by <a href="https://ensemblgenomes.org/">Ensembl Genomes</a>, the equivalent files of that division and release apply. For species available only on the new Ensembl platform (<code>uns['ensembl_release']</code> given as a genebuild date <code>"YYYY_MM"</code> and <code>uns['ensembl_assembly']</code> as a GCA/GCF accession), the genome FASTA and gene annotation published there for that assembly accession and genebuild date apply.
 
 #### *genetic_perturbations[<i>id</i>]['derived_genomic_regions']*
 
@@ -253,7 +260,7 @@ For species hosted by <a href="https://ensemblgenomes.org/">Ensembl Genomes</a>,
     </tr>
     <tr>
       <th>Value</th>
-        <td>Each element in the unordered <code>list</code> MUST be a <b>unique</b> genomic region matched by GuideScan2, formatted as <code>"SEQUENCE_ID:START-END(STRAND)"</code> such as <code>"1:12345-12346(+)"</code>.<br/><br/><b>SEQUENCE_ID</b> MUST be a sequence identifier from the <a href="#reference-genome-for-derived-and-intended-features">reference genome FASTA</a>, i.e. an Ensembl sequence name (no <code>"chr"</code> prefix, and <code>"MT"</code> for the mitochondrial genome).<br/><br/><b>START</b> and <b>END</b> MUST be unsigned integers without leading zeros. <b>START</b> MUST be ≥ 1 and <b>END</b> MUST be > <b>START</b>. The <b>START-END</b> coordinates MUST be <i>1-start, fully-closed (1-based)</i>. See <a href="https://genome-blog.gi.ucsc.edu/blog/2016/12/12/the-ucsc-genome-browser-coordinate-counting-systems/">The UCSC Genome Browser Coordinate Counting Systems</a>.<br/><br/><b>STRAND</b> MUST be either <code>"(+)"</code> (forward) or <code>"(-)"</code> (reverse).
+        <td>Each element in the unordered <code>list</code> MUST be a <b>unique</b> genomic region matched by GuideScan2, formatted as <code>"SEQUENCE_ID:START-END(STRAND)"</code> such as <code>"1:12345-12364(+)"</code> (a 20-nucleotide region, matching a 20-nucleotide protospacer).<br/><br/><b>SEQUENCE_ID</b> MUST be a sequence identifier from the <a href="#reference-genome-for-derived-and-intended-features">reference genome FASTA</a>, i.e. an Ensembl sequence name used verbatim, without a <code>"chr"</code> prefix (e.g. <code>"MT"</code> for the mitochondrial genome of <i>Homo sapiens</i>, <code>"mitochondrion_genome"</code> for <i>Drosophila melanogaster</i>), as in the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#chromosome-names-and-lengths">atac schema</a>.<br/><br/><b>START</b> and <b>END</b> MUST be unsigned integers without leading zeros. <b>START</b> MUST be ≥ 1 and <b>END</b> MUST be > <b>START</b>. The <b>START-END</b> coordinates MUST be <i>1-based, fully closed</i> (both <b>START</b> and <b>END</b> are part of the region). See <a href="https://genome-blog.gi.ucsc.edu/blog/2016/12/12/the-ucsc-genome-browser-coordinate-counting-systems/">The UCSC Genome Browser Coordinate Counting Systems</a>. Note that the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#index">index of ATAC features</a> uses <i>0-based, half-open</i> coordinates instead.<br/><br/><b>STRAND</b> MUST be either <code>"(+)"</code> (forward) or <code>"(-)"</code> (reverse).
         </td>
     </tr>
 </tbody></table>

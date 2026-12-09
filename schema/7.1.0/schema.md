@@ -2019,8 +2019,12 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * Added cell segmentation polygons in `uns['spatial'][library_id]['segmentation']` (GeoArrow offsets layout with interleaved coordinates, offsets as half-open index ranges, each ring closed with at least 4 vertices), linked to observations by `obs['segment_id']`
   * Specified the column order of `obsm['spatial']` (x, then y)
 * perturb schema (['schema_perturb.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md)):
+  * Added a Scope: the perturb schema applies to datasets in which any observation received a CRISPR perturbation with a Cas9-type guide. `obs['genetic_perturbation_id']` and `uns['genetic_perturbations']` are both REQUIRED for such datasets and MUST NOT be present otherwise. Datasets with only other genetic perturbations (Cas12a, RNAi, ORF) are out of scope, do not use these fields, and do not list `"genetic"` in `perturbation_types`
   * Allowed any organism, with `derived_genomic_regions` and `derived_features` computed against the Ensembl release and assembly of the dataset, and made them OPTIONAL
-  * Added `intended_features` from the final CELLxGENE schema v7.1.0
+  * `derived_genomic_regions` use 1-based, fully closed coordinates (e.g. `"1:12345-12364(+)"`), with the Ensembl sequence name verbatim as sequence identifier; the protospacer adjacent motif is matched immediately 3' of the protospacer in the target DNA
+  * If every perturbation referenced by an observation has the role `"control"`, `genetic_perturbation_strategy` MUST be `"control"` (`perturbation_types` still contains `"genetic"`)
+  * `genetic_perturbation_strategy` is categorical (CELLxGENE: `str`)
+  * Added `intended_features` from the final CELLxGENE schema v7.1.0, RECOMMENDED for targeting perturbations (CELLxGENE: curators MAY annotate)
 * multiome schema (['schema_multiome.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md)):
   * Every core `uns` key, required or optional (e.g. `default_embedding`, `{column}_colors`, `citation`, `batch_condition`, `analysis_pipeline`), MUST be in the global `uns` and MUST NOT be in `mod[...].uns`, except `X_approximate_distribution`, which describes the `X` of one modality and MUST be in `mod[...].uns` of that modality
 
