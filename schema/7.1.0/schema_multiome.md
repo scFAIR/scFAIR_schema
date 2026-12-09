@@ -64,7 +64,7 @@ The global `obs` MUST contain all the columns required by the [core schema](http
 
 ## Dataset metadata (`uns`)
 
-The global `uns` MUST contain all the keys required by the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#uns-dataset-metadata), with the same rules (e.g. `title`, `organism_ontology_term_id`, `ensembl_release`, `ensembl_assembly`, `schema_reference`, `schema_version`, `analysis_pipeline`, ...). These keys MUST NOT be present in `mod['rna'].uns` or `mod['atac'].uns`.
+The global `uns` MUST contain all the keys required by the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#uns-dataset-metadata), with the same rules (e.g. `title`, `organism_ontology_term_id`, `ensembl_release`, `ensembl_assembly`, `schema_reference`, `schema_version`, ...). Every key defined in the core `uns`, whether required or optional (e.g. `default_embedding`, `{column}_colors`, `citation`, `batch_condition`, `analysis_pipeline`), MUST be stored in the global `uns` when present, and MUST NOT be present in `mod['rna'].uns` or `mod['atac'].uns`. The only exception is [`X_approximate_distribution`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#x_approximate_distribution), which describes the `X` matrix of one modality: it MUST be stored in `mod['rna'].uns` and/or `mod['atac'].uns`, for the modality whose `X` it describes, and MUST NOT be present in the global `uns`.
 
 `mod['rna'].uns` and `mod['atac'].uns` MAY contain modality-specific analysis results (e.g. `rank_genes_groups`).
 

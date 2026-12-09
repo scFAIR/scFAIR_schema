@@ -22,7 +22,7 @@ The scFAIR schema is split into multiple parts, to differentiate the metadata sp
 
 ## Scope and file formats
 
-This schema applies when `assay_ontology_term_id` is <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010891"><code>"EFO:0010891"</code></a> for <i>scATAC-seq</i> or one of its descendants. Unless stated otherwise below, all the requirements of the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) apply.
+This schema applies when any value of `assay_ontology_term_id` is <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010891"><code>"EFO:0010891"</code></a> for <i>scATAC-seq</i> or one of its descendants. Unless stated otherwise below, all the requirements of the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) apply.
 
 <b>paired assay</b>. `assay_ontology_term_id` is a descendant of both <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010891"><code>"EFO:0010891"</code></a> for <i>scATAC-seq</i> and <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0008913"><code>"EFO:0008913"</code></a> for <i>single-cell RNA sequencing</i>, e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0030059"><code>"EFO:0030059"</code></a> for <i>10x multiome</i>.
 
@@ -50,7 +50,7 @@ For unpaired assays, the matrix MUST NOT be a gene activity matrix. Gene activit
 
 ## `var` for ATAC features
 
-These requirements apply to the `var` and `raw.var` dataframes of an unpaired assay stored as `.h5ad`, and to `mod['atac'].var` of a [multiome](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md) `.h5mu` file. They **replace** the gene-centric requirements of the core schema ([`index`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#index-1), [`feature_biotype`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#feature_biotype), [`feature_chromosome`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#feature_chromosome)). The core columns `feature_name`, `feature_reference`, `feature_length` and `feature_type` are not required for ATAC features. [`feature_is_filtered`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#feature_is_filtered) applies unchanged.
+These requirements apply to the `var` and `raw.var` dataframes of an unpaired assay stored as `.h5ad`, and to `mod['atac'].var` of a [multiome](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md) `.h5mu` file. They **replace** the gene-centric requirements of the core schema ([`index`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#index-1), [`feature_biotype`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#feature_biotype), [`feature_chromosome`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#feature_chromosome)). The core columns `feature_name`, `feature_reference`, `feature_length` and `feature_type` are not required for ATAC features. They MAY be present; if present, the gene-centric rules of the core schema do not apply to them (e.g. `feature_name` can hold the name of the nearest gene). [`feature_is_filtered`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#feature_is_filtered) applies unchanged.
 
 ### index
 
@@ -70,9 +70,10 @@ These requirements apply to the `var` and `raw.var` dataframes of an unpaired as
     <tr>
       <th>Value</th>
         <td>
-          Each value MUST be a unique genomic region formatted as <code>"CHROM:START-END"</code>, e.g. <code>"1:9768-10660"</code>. If present, the index of <code>raw.var</code> MUST be identical to the index of <code>var</code>.<br/><br/>
+          Each value MUST be a unique genomic region formatted as <code>"CHROM:START-END"</code> with <i>0-based, half-open</i> coordinates, e.g. <code>"1:9768-10660"</code>. If present, the index of <code>raw.var</code> MUST be identical to the index of <code>var</code>.<br/><br/>
           <b>CHROM</b> MUST follow the rules of the <a href="#first-column">first column</a> of the fragments file (Ensembl sequence names).<br/><br/>
-          <b>START</b> and <b>END</b> MUST be unsigned integers without leading zeros, using the same <i>0-based, half-open</i> convention as the <a href="#second-column">second</a> and <a href="#third-column">third</a> columns of the fragments file (i.e. the BED convention, also used by 10x Genomics peak names). <b>END</b> MUST be greater than <b>START</b> and less than or equal to the length of <b>CHROM</b> (see <a href="#chromosome-names-and-lengths">Chromosome names and lengths</a>).
+          <b>START</b> and <b>END</b> MUST be unsigned integers without leading zeros, using the same <i>0-based, half-open</i> convention as the <a href="#second-column">second</a> and <a href="#third-column">third</a> columns of the fragments file (i.e. the BED convention, also used by 10x Genomics peak names). <b>END</b> MUST be greater than <b>START</b> and less than or equal to the length of <b>CHROM</b> (see <a href="#chromosome-names-and-lengths">Chromosome names and lengths</a>).<br/><br/>
+          Note that the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md#genetic_perturbationsidderived_genomic_regions"><code>derived_genomic_regions</code></a> of the perturb schema use <i>1-based, fully closed</i> coordinates instead.
         </td>
     </tr>
 </tbody></table>
@@ -131,9 +132,9 @@ These requirements apply to the `var` and `raw.var` dataframes of an unpaired as
 ### Requirements
 
 A dataset MUST meet all of the following requirements:
-* <code>assay_ontology_term_id</code> values MUST be either all <i>paired assays</i> or all <i>unpaired assays</i>.
+* <code>assay_ontology_term_id</code> values MUST be either all <i>paired assays</i> or all <i>unpaired assays</i>. A dataset that mixes scATAC-seq and other assays is therefore not valid.
 * <code>is_primary_data</code> values MUST be all <code>True</code>.
-* <code>organism_ontology_term_id</code> MAY be any organism. Together with <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#ensembl_release"><code>uns['ensembl_release']</code></a> and <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#ensembl_assembly"><code>uns['ensembl_assembly']</code></a>, it determines the valid [chromosome names and lengths](#chromosome-names-and-lengths).
+* <code>organism_ontology_term_id</code> MAY be any organism allowed by the core <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#organism_ontology_term_id"><code>organism_ontology_term_id</code></a> (Metazoa or Viridiplantae). Together with <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#ensembl_release"><code>uns['ensembl_release']</code></a> and <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#ensembl_assembly"><code>uns['ensembl_assembly']</code></a>, it determines the valid [chromosome names and lengths](#chromosome-names-and-lengths).
 * Exactly one fragments file MUST be submitted with the dataset, whether the assay is paired or unpaired, and whether the dataset is stored as `.h5ad` or `.h5mu`.
 
 ## scATAC-seq Asset: Fragments File
@@ -156,7 +157,7 @@ The curator MUST annotate the following header-less columns. Additional columns 
     <tr>
       <th>Value</th>
         <td>
-          This MUST be the reference genome chromosome (or scaffold) the fragment is located on. It MUST be one of the sequence names of the Ensembl assembly declared in <code>uns['ensembl_assembly']</code>, as described in <a href="#chromosome-names-and-lengths">Chromosome names and lengths</a>. For example, <code>"1"</code>, <code>"X"</code> or <code>"MT"</code> for <i>Homo sapiens</i>, and not <code>"chr1"</code>, <code>"chrX"</code> or <code>"chrM"</code>.
+          This MUST be the reference genome chromosome (or scaffold) the fragment is located on. It MUST be one of the sequence names of the Ensembl assembly declared in <code>uns['ensembl_assembly']</code>, as described in <a href="#chromosome-names-and-lengths">Chromosome names and lengths</a>. For example, <code>"1"</code>, <code>"X"</code> or <code>"MT"</code> for <i>Homo sapiens</i>, and not <code>"chr1"</code>, <code>"chrX"</code> or <code>"chrM"</code>; <code>"mitochondrion_genome"</code> for the mitochondrial genome of <i>Drosophila melanogaster</i>.
         </td>
     </tr>
 </tbody></table>
@@ -240,11 +241,11 @@ The curator MUST annotate the following header-less columns. Additional columns 
 
 ## Chromosome names and lengths
 
-The valid chromosome names and their lengths are those of the Ensembl assembly declared in <code>uns['ensembl_assembly']</code>, for the release declared in <code>uns['ensembl_release']</code> and the species declared in <code>uns['organism_ontology_term_id']</code>. They are the sequence names and lengths of the Ensembl genome FASTA: the <code>dna.primary_assembly</code> FASTA if Ensembl provides one for this species, otherwise the <code>dna.toplevel</code> FASTA. For example, for <i>Homo sapiens</i>, release 115: <a href="https://ftp.ensembl.org/pub/release-115/fasta/homo_sapiens/dna/">Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz</a>. For species hosted by <a href="https://ensemblgenomes.org/">Ensembl Genomes</a> (e.g. Ensembl Plants, Ensembl Metazoa), the equivalent FASTA of that division and release applies.
+The valid chromosome names and their lengths are those of the Ensembl assembly declared in <code>uns['ensembl_assembly']</code>, for the release declared in <code>uns['ensembl_release']</code> and the species declared in <code>uns['organism_ontology_term_id']</code>. They are the sequence names and lengths of the Ensembl genome FASTA: the <code>dna.primary_assembly</code> FASTA if Ensembl provides one for this species, otherwise the <code>dna.toplevel</code> FASTA. For example, for <i>Homo sapiens</i>, release 115: <a href="https://ftp.ensembl.org/pub/release-115/fasta/homo_sapiens/dna/">Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz</a>. For species hosted by <a href="https://ensemblgenomes.org/">Ensembl Genomes</a> (e.g. Ensembl Plants, Ensembl Metazoa), the equivalent FASTA of that division and release applies. For species available only on the new Ensembl platform (<code>uns['ensembl_release']</code> given as a genebuild date <code>"YYYY_MM"</code> and <code>uns['ensembl_assembly']</code> as a GCA/GCF accession), the genome FASTA published there for that assembly accession and genebuild date apply.
 
-This is the same naming convention as the core [`feature_chromosome`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#feature_chromosome) column: no `"chr"` prefix, and `"MT"` for the mitochondrial genome.
+This is the same naming convention as the core [`feature_chromosome`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#feature_chromosome) column: the Ensembl sequence names are used verbatim, without a `"chr"` prefix. For example, the mitochondrial genome is `"MT"` for *Homo sapiens* (GRCh38) and `"mitochondrion_genome"` for *Drosophila melanogaster* (BDGP6).
 
-**Note on 10x Genomics outputs.** The fragments files produced by Cell Ranger ATAC and Cell Ranger ARC with the 10x GRCh38/GRCm39 references use UCSC-style names (`chr1`, `chrM`) and start with `#` header lines. They MUST be converted before submission, for example:
+**Note on 10x Genomics outputs.** The fragments files produced by Cell Ranger ATAC and Cell Ranger ARC with the 10x GRCh38/GRCm39 references use UCSC-style names (`chr1`, `chrM`) and start with `#` header lines. They MUST be converted before submission. The example below (removing the `chr` prefix and renaming `chrM` to `MT`) applies to these human and mouse references; for other references, each name MUST be mapped to the Ensembl sequence name of the declared assembly.
 
 ```bash
 zcat atac_fragments.tsv.gz \
