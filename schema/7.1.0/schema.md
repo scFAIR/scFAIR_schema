@@ -269,10 +269,11 @@ The following table describes the matrix data and layers requirements that are *
             <li>the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010183"><code>"EFO:0010183"</code></a>  for <i>single cell library construction</i> excluding <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010961"><code>"EFO:0010961"</code></a> for <i>Visium Spatial Gene Expression</i> while allowing its descendants</li>
             <li>the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920105"><code>"EFO:0920105"</code></a> for <i>spatial molecular profiling assay</i> (e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920126"><code>"EFO:0920126"</code></a> for <i>Xenium</i>), which EFO does not place under the two branches above</li>
           </ul>
-          If <code>assay_ontology_term_id</code> is either a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010961"><code>"EFO:0010961"</code></a> for <i>Visium Spatial Gene Expression</i> or a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920001"><code>"EFO:0920001"</code></a> for <i>bead-based spatial transcriptomics</i> (e.g. <i>Slide-seqV2</i>, <i>Curio Seeker</i>) then all observations MUST contain the same value.<br/><br/>
+          Mass-spectrometry and region-of-interest spatial assays (e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920114"><code>"EFO:0920114"</code></a> for <i>MS-spatial</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920109"><code>"EFO:0920109"</code></a> for <i>GeoMx</i>) are out of scope of this schema version, as stated in the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#scope">spatial schema</a>.<br/><br/>
+          If <code>assay_ontology_term_id</code> is a <i>Visium spot-based</i> assay (a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010961"><code>"EFO:0010961"</code></a> for <i>Visium Spatial Gene Expression</i>, except <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920058"><code>"EFO:0920058"</code></a> for <i>Visium HD</i> and its descendants, as defined in the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#scope">spatial schema</a>) or a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920001"><code>"EFO:0920001"</code></a> for <i>bead-based spatial transcriptomics</i> (e.g. <i>Slide-seqV2</i>, <i>Curio Seeker</i>) then all observations MUST contain the same value.<br/><br/>
           If <code>assay_ontology_term_id</code> is either <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010891"><code>"EFO:0010891"</code></a> for <i>scATAC-seq</i> or its descendants, a fragments file MUST be submitted with the dataset, and the additional requirements of the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#scatac-seq-assets">atac schema</a> apply. Paired RNA + ATAC datasets SHOULD be stored as <code>.h5mu</code>, see the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md">multiome schema</a>.<br/><br/>
           If <code>assay_ontology_term_id</code> is a spatial assay, as defined in the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#scope">spatial schema</a> (e.g. Visium, Visium HD, Xenium, MERFISH, CosMx), the additional requirements of the spatial schema apply.<br/><br/>
-          An assay based on 10X Genomics products SHOULD be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0008995"><code>"EFO:0008995"</code></a> for <i>10x technology</i>.<br/><br/>
+          An assay based on 10X Genomics products SHOULD be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0008995"><code>"EFO:0008995"</code></a> for <i>10x technology</i>, except for spatial molecular profiling assays (descendants of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920105"><code>"EFO:0920105"</code></a>, e.g. <i>Xenium</i>), which EFO does not place under that term.<br/><br/>
           An assay based on <i>SMART (Switching Mechanism at the 5' end of the RNA Template) or SMARTer technology</i> SHOULD either be <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010184"><code>"EFO:0010184"</code></a> for <i>Smart-like</i> or preferably its most accurate descendant.<br/><br/>
           Recommended values for specific assays:
           <table>
@@ -482,7 +483,7 @@ The following table describes the matrix data and layers requirements that are *
           no appropriate term can be found (e.g. the cell type is unknown)
         </li>
         <li>
-          <code>assay_ontology_term_id</code> is a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010961"><code>"EFO:0010961"</code></a> for <i>Visium Spatial Gene Expression</i>,<br/><code>uns['spatial']['is_single']</code> is <code>True</code>,<br/>and the corresponding value of <code>in_tissue</code> is <code>0</code>
+          <code>assay_ontology_term_id</code> is a <i>Visium spot-based</i> assay (a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010961"><code>"EFO:0010961"</code></a> for <i>Visium Spatial Gene Expression</i>, except <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920058"><code>"EFO:0920058"</code></a> for <i>Visium HD</i> and its descendants, as defined in the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#scope">spatial schema</a>),<br/><code>uns['spatial']['is_single']</code> is <code>True</code>,<br/>and the corresponding value of <code>in_tissue</code> is <code>0</code>
         </li>
       </ul>
       If <code>tissue_type</code> is <code>"cell line"</code>, this MAY be <code>"na"</code>, but then all observations where <code>tissue_type</code> is <code>"cell line"</code> MUST be <code>"na"</code>.<br/><br/>The following terms MUST NOT be used:
@@ -1135,7 +1136,7 @@ The following table describes the matrix data and layers requirements that are *
     <tr>
       <th>Value</th>
         <td>
-          This MUST be <code>False</code> if <code>uns['spatial']['is_single']</code> is <code>False</code>.<br/><br/>
+          If <code>assay_ontology_term_id</code> is a <i>Visium spot-based</i> or <i>bead-based</i> assay, as defined in the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#scope">spatial schema</a>, this MUST be <code>False</code> if <code>uns['spatial']['is_single']</code> is <code>False</code>. For other spatial assays, a dataset with several libraries (<code>uns['spatial']['is_single']</code> is <code>False</code>) MAY be primary data.<br/><br/>
           This MUST be <code>True</code> if this is the canonical instance of this cellular observation and <code>False</code> if not.<br/><br/>
           This is commonly <code>False</code> for meta-analyses reusing data or for secondary views of data.
         </td>
@@ -1219,7 +1220,7 @@ The following table describes the matrix data and layers requirements that are *
              <td><code>"cell"</code> or <code>"nucleus"</code></td>
           </tr>
           <tr>
-            <td><i>MERFISH</i> [<a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0008992"><code>EFO:0008992</code></a>]</td>
+            <td><i>MERFISH</i> [<a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0008992"><code>EFO:0008992</code></a>] (a spatial assay, see below)</td>
             <td><code>"na"</code></td>
           </tr>
           <tr>
@@ -1259,7 +1260,7 @@ The following table describes the matrix data and layers requirements that are *
               <td><code>"cell"</code> or <code>"nucleus"</code></td>
            </tr>
             <tr>
-              <td><i>spatial transcriptomics</i> [<a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0008994"><code>EFO:0008994</code></a>] and its descendants</td>
+              <td>any <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#scope">spatial assay</a>: <i>spatial transcriptomics</i> [<a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0008994"><code>EFO:0008994</code></a>], <i>spatial molecular profiling assay</i> [<a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920105"><code>EFO:0920105</code></a>] or <i>smFISH</i> [<a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0009918"><code>EFO:0009918</code></a>], and their descendants (e.g. <i>MERFISH</i>, <i>Xenium</i>, <i>Visium HD</i>)</td>
               <td><code>"na"</code></td>
            </tr> 
             <tr>
@@ -1945,6 +1946,11 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * Plants: allowed `PECO:` terms are descendants of `PECO:0001001` *plant exposure*; for Viridiplantae a matching `PECO:` term satisfies the chemical, diet and temperature requirements of `experimental_condition_ontology_term_id` (the `CHEBI:` or `EFO:` term MAY then be added); applied stresses (e.g. drought) are recorded as `PECO:` terms in `experimental_condition_ontology_term_id`, and `PSO:` terms in `disease_ontology_term_id` only for an observed disease or damage phenotype
   * `perturbation_types`: `"protein"` MUST also be added for an `"anti-uniprot:"` identifier, and `"genetic"` is added whenever `genetic_perturbation_id` is not `"na"`, even if all the perturbations of the observation have the role `"control"` (as in CELLxGENE, now stated explicitly)
   * `donor_id`: made `"pooled"` and `"unknown"` explicit exceptions to the rule that the value identifies a unique individual
+  * `is_primary_data`: the rule that it MUST be `False` when `uns['spatial']['is_single']` is `False` now applies only to Visium spot-based and bead-based assays; a multi-library dataset of another spatial assay MAY be primary data
+  * `suspension_type`: every spatial assay, as defined in the [spatial schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#scope) (descendants of `EFO:0008994`, `EFO:0920105` or `EFO:0009918`), MUST be `"na"`
+  * `assay_ontology_term_id`: excluded *Visium HD* (`EFO:0920058` and its descendants) from the CELLxGENE Visium rules (assay uniformity, `cell_type_ontology_term_id` `"unknown"` outside the tissue), which now refer to the *Visium spot-based* family of the spatial schema
+  * `assay_ontology_term_id`: mass-spectrometry and region-of-interest spatial assays (e.g. `EFO:0920114` *MS-spatial*, `EFO:0920109` *GeoMx*) are out of scope of this version
+  * `assay_ontology_term_id`: spatial molecular profiling assays (descendants of `EFO:0920105`, e.g. *Xenium*) are exempt from the SHOULD on descendants of `EFO:0008995` *10x technology*
 * [`obsm`](#obsm-embeddings) (Embeddings)
   * Modified [`X_{suffix}`](#x_suffix) section and related comments throughout the document to make the embedding optional for visualization (it was CELLxGENE-specific for its visualization portal)
   * Moved `spatial` to the spatial-specific schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#spatial).
@@ -1981,7 +1987,7 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * The `var` index clause allowing *SARS-CoV-2* gene IDs
   * The `uns` rule allowing `True`, `False` and `None` values
 * Synchronized with the final (approved) CELLxGENE schema v7.1.0:
-  * Spatial rules now accept any descendant of `EFO:0920001` for *bead-based spatial transcriptomics* (e.g. *Slide-seqV2*, *Curio Seeker*) instead of an exact match on `EFO:0030062` for *Slide-seqV2*
+  * Spatial rules now accept `EFO:0920001` for *bead-based spatial transcriptomics* or any of its descendants (e.g. *Slide-seqV2*, *Curio Seeker*) instead of an exact match on `EFO:0030062` for *Slide-seqV2*
   * Diet perturbations now also accept `EFO:0002756` for *fasting*, which maps to `"diet"` in `perturbation_types`
   * Updated the ontology releases in [Appendix B](#appendix-b-relevant-ontologies) to those pinned by CELLxGENE v7.1.0 (CL, Cellosaurus, CHEBI, EFO, FBbt, FBdv, HANCESTRO, MONDO, NCBITaxon, Uberon and its multi-species products, UniProt, ZFA)
 * Fixed typos, broken links, malformed HTML and incorrect examples (ontology IDs and labels), and made `cell_type` REQUIRED like `cell_type_ontology_term_id`
@@ -1997,9 +2003,16 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * Chromosome names and lengths are now taken from the Ensembl assembly declared in `uns['ensembl_assembly']` (Ensembl naming, e.g. `"1"`, `"MT"`), replacing the GENCODE human and mouse chromosome tables
   * The fragments file MUST be position-sorted and bgzip-compressed by the submitter (previously generated by CELLxGENE Discover)
 * spatial schema (['schema_spatial.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md)):
-  * Restored the CELLxGENE `X` requirements for Visium
+  * Added a [Scope](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#scope): spatial assays are descendants of `EFO:0008994`, `EFO:0920105` or `EFO:0009918`, in three families (Visium spot-based, bead-based, other spatial assays); this version covers transcriptomic spatial assays only, mass-spectrometry and region-of-interest assays (e.g. `EFO:0920114` *MS-spatial*, `EFO:0920109` *GeoMx*) being out of scope; `suspension_type` MUST be `"na"` for every spatial assay
+  * Excluded *Visium HD* (`EFO:0920058` and its descendants) from the CELLxGENE Visium rules: it follows the rules for other spatial assays
+  * Restored the CELLxGENE `X` requirements for Visium, and made the bead-based row explicit (same values as scRNA-seq with UMIs)
+  * Added an `X` rule for other spatial assays: the raw matrix holds de-duplicated transcript counts per observation (segmented cell, bin or spot), and negative control probes, control codewords and blank codewords MUST NOT be included as features
+  * For Visium spot-based assays, `assay_ontology_term_id` MUST be the slide-specific CytAssist term (`EFO:0022859` 6.5 mm or `EFO:0022860` 11 mm), not the parent `EFO:0022858`
   * Added requirements for spatial assays other than Visium spot-based and bead-based assays (e.g. Visium HD, Xenium, MERFISH, CosMx, Stereo-seq): `obs['spatial_library_id']`, `uns['spatial']['coordinate_unit']`, multiple libraries, `scalefactors['microns_per_pixel']`
-  * Added cell segmentation polygons in `uns['spatial'][library_id]['segmentation']` (GeoArrow layout), linked to observations by `obs['segment_id']`
+  * `obs['spatial_library_id']` is REQUIRED for other spatial assays; otherwise it MAY be present only if `uns['spatial'][library_id]` is present, and MUST NOT be present otherwise
+  * For other spatial assays, `uns['spatial']['is_single']` being `False` only means several libraries and does not make the data non-primary (see [`is_primary_data`](#is_primary_data))
+  * The CELLxGENE rule that `tissue_hires_scalef` is the value from `scalefactors_json.json` applies to Visium spot-based assays only
+  * Added cell segmentation polygons in `uns['spatial'][library_id]['segmentation']` (GeoArrow offsets layout with interleaved coordinates, offsets as half-open index ranges, each ring closed with at least 4 vertices), linked to observations by `obs['segment_id']`
   * Specified the column order of `obsm['spatial']` (x, then y)
 * perturb schema (['schema_perturb.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md)):
   * Allowed any organism, with `derived_genomic_regions` and `derived_features` computed against the Ensembl release and assembly of the dataset, and made them OPTIONAL

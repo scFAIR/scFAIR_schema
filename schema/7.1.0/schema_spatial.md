@@ -29,15 +29,21 @@ This schema applies to datasets whose `assay_ontology_term_id` is a **spatial as
 
 Three roots are needed because EFO does not group all spatial platforms under a single term. Unless stated otherwise below, all the requirements of the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) apply.
 
+This version covers transcriptomic spatial assays only. Mass-spectrometry and region-of-interest assays, e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920114"><code>"EFO:0920114"</code></a> for <i>MS-spatial</i> and <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920109"><code>"EFO:0920109"</code></a> for <i>GeoMx</i>, are out of scope.
+
+For every spatial assay, the core [`suspension_type`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#suspension_type) MUST be `"na"`.
+
 Spatial assays are divided into three families, which have different requirements:
 
 | Family | Definition | Examples |
 |:--|:--|:--|
 | <b>Visium spot-based</b> | A descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010961"><code>"EFO:0010961"</code></a> for <i>Visium Spatial Gene Expression</i>, except <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920058"><code>"EFO:0920058"</code></a> for <i>Visium HD</i> and its descendants. | <i>Visium Spatial Gene Expression V1</i>, <i>Visium CytAssist</i> |
-| <b>bead-based</b> | A descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920001"><code>"EFO:0920001"</code></a> for <i>bead-based spatial transcriptomics</i>. | <i>Slide-seqV2</i>, <i>Curio Seeker</i> |
+| <b>bead-based</b> | <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920001"><code>"EFO:0920001"</code></a> for <i>bead-based spatial transcriptomics</i> or one of its descendants. | <i>Slide-seqV2</i>, <i>Curio Seeker</i> |
 | <b>other spatial assays</b> | Any other spatial assay. | <i>Visium HD</i> (<code>EFO:0920058</code>), <i>Xenium</i> (<code>EFO:0920126</code>), <i>MERFISH</i> (<code>EFO:0008992</code>), <i>CosMx</i> (<code>EFO:0022994</code>), <i>Stereo-seq</i> (<code>EFO:0920125</code>), <i>DBiT-seq</i> (<code>EFO:0920106</code>) |
 
 The requirements for *Visium spot-based* and *bead-based* assays are inherited from the CZI CELLxGENE schema 7.1.0. The requirements for *other spatial assays* are specific to scFAIR.
+
+For *Visium spot-based* assays, `assay_ontology_term_id` MUST be the slide-specific term, e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0022857"><code>"EFO:0022857"</code></a> for <i>Visium Spatial Gene Expression V1</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0022859"><code>"EFO:0022859"</code></a> for <i>Visium CytAssist Spatial Gene Expression, 6.5mm</i> or <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0022860"><code>"EFO:0022860"</code></a> for <i>Visium CytAssist Spatial Gene Expression, 11mm</i>. In particular, it MUST NOT be <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0022858"><code>"EFO:0022858"</code></a> for <i>Visium CytAssist Spatial Gene Expression V2</i>, the parent of the two CytAssist slide terms, since the size of the matrix and the ranges of <code>array_col</code> and <code>array_row</code> depend on the slide.
 
 ## File formats
 
@@ -58,7 +64,7 @@ The general requirements for matrix layers are described in the [core schema](ht
 | Assay | "raw" required? | "raw" location | "normalized" required? | "normalized" location |
 |-|-|-|-|-|
 | Visium spot-based (e.g. V1, CytAssist) | REQUIRED. Values MUST be de-duplicated molecule counts. All non-zero values MUST be positive integers stored as `numpy.float32`.<br><br>If <code>uns['spatial']['is_single']</code> is <code>False</code> then each cell MUST contain at least one non-zero value.<br><br>If <code>uns['spatial']['is_single']</code> is <code>True</code> then the unfiltered feature-barcode matrix (<code>raw_feature_bc_matrix</code>) MUST be used. See <a href="https://www.10xgenomics.com/support/software/space-ranger/analysis/outputs/space-ranger-feature-barcode-matrices">Space Ranger Feature-Barcode Matrices</a>.<br><br>If <code>assay_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0022860"><code>"EFO:0022860"</code></a> for <i>Visium CytAssist Spatial Gene Expression, 11mm</i>, this matrix MUST contain 14336 rows; otherwise, this matrix MUST contain 4992 rows.<br><br>If the <code>obs['in_tissue']</code> value is <code>1</code>, then the cell MUST contain at least one non-zero value and any two cells MUST NOT contain identical values for all their features.<br><br>If any <code>obs['in_tissue']</code> values are <code>0</code>, then at least one cell corresponding to a <code>obs['in_tissue']</code> with a value of <code>0</code> MUST contain a non-zero value. | `AnnData.raw.X` unless no "normalized" is provided, then `AnnData.X` | STRONGLY RECOMMENDED | `AnnData.X` |
-| bead-based (e.g. Slide-seqV2) | Same as scRNA-seq (UMI) in the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#x-matrix-layers). | | | |
+| bead-based (e.g. Slide-seqV2) | REQUIRED. Same requirements as scRNA-seq (UMI) in the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#x-matrix-layers). | `AnnData.raw.X` unless no "normalized" is provided, then `AnnData.X` | STRONGLY RECOMMENDED | `AnnData.X` |
 | other spatial assays (e.g. Visium HD, Xenium, MERFISH) | REQUIRED. Values MUST be de-duplicated molecule (transcript) counts per observation, where an observation is a segmented cell, a bin or a spot. Each observation MUST contain at least one non-zero value. All non-zero values MUST be positive integers stored as `numpy.float32`. | `AnnData.raw.X` unless no "normalized" is provided, then `AnnData.X` | STRONGLY RECOMMENDED | `AnnData.X` |
 
 For *other spatial assays*, features that are not genes, such as negative control probes, negative control codewords or unassigned/blank codewords of targeted panels, MUST NOT be included in `X`, `raw.X` or `var`. Their counts MAY be summarised per observation in `obs` (e.g. `obs['control_probe_counts']`).
@@ -191,7 +197,7 @@ For *other spatial assays*, features that are not genes, such as negative contro
     </tr>
     <tr>
       <th>Requirement</th>
-      <td>REQUIRED if <code>assay_ontology_term_id</code> is one of the <i>other spatial assays</i>; otherwise, this key MAY be present.</td>
+      <td>REQUIRED if <code>assay_ontology_term_id</code> is one of the <i>other spatial assays</i>; otherwise, this key MAY be present only if <a href="#spatiallibrary_id"><code>uns['spatial'][<i>library_id</i>]</code></a> is present, and MUST NOT be present otherwise.</td>
     </tr>
     <tr>
       <th>Type</th>
@@ -232,7 +238,7 @@ For *other spatial assays*, features that are not genes, such as negative contro
 
 ## `obsm` (Embeddings)
 
-The value for each `str` key MUST be a `numpy.ndarray` of shape `(n_obs, m)`, where `n_obs` is the number of rows in `X` and `m >= 1`.
+The value for each `str` key MUST be a `numpy.ndarray` of shape `(n_obs, m)`, where `n_obs` is the number of rows in `X` and `m >= 2`.
 
 **In addition** to the metadata described in the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#obsm-embeddings), curators MUST annotate the following key in `obsm`:
 
@@ -339,7 +345,8 @@ The value for each `str` key MUST be a `numpy.ndarray` of shape `(n_obs, m)`, wh
         <li>if <code>assay_ontology_term_id</code> is a <i>bead-based</i> assay and the dataset represents the output for a single array on a puck</li>
         <li>if <code>assay_ontology_term_id</code> is one of the <i>other spatial assays</i> and the dataset contains exactly one <i>library_id</i></li>
         </ul>
-        Otherwise, this MUST be <code>False</code>.
+        Otherwise, this MUST be <code>False</code>.<br/><br/>
+        For <i>other spatial assays</i>, <code>False</code> only means that the dataset contains several libraries; it does not make the data non-primary (see <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#is_primary_data"><code>is_primary_data</code></a>).
         </td>
     </tr>
 </tbody></table>
@@ -556,7 +563,7 @@ The value for each `str` key MUST be a `numpy.ndarray` of shape `(n_obs, m)`, wh
     <tr>
       <th>Value</th>
         <td>
-          This MUST be the value of the <code>tissue_hires_scalef</code> field from <code>scalefactors_json.json</code>. See <a href="https://www.10xgenomics.com/support/software/space-ranger/analysis/outputs/spatial-outputs">Space Ranger Spatial Outputs</a>.<br/><br/>
+          If <code>assay_ontology_term_id</code> is a <i>Visium spot-based</i> assay, this MUST be the value of the <code>tissue_hires_scalef</code> field from <code>scalefactors_json.json</code>. See <a href="https://www.10xgenomics.com/support/software/space-ranger/analysis/outputs/spatial-outputs">Space Ranger Spatial Outputs</a>.<br/><br/>
           For <i>other spatial assays</i>, this MUST be the factor that converts the coordinates of <code>obsm['spatial']</code> to pixel coordinates of the <code>hires</code> image (i.e. <code>hires_pixel = obsm['spatial'] * tissue_hires_scalef</code>).
         </td>
     </tr>
@@ -617,7 +624,7 @@ The value for each `str` key MUST be a `numpy.ndarray` of shape `(n_obs, m)`, wh
 
 Existing cell or nucleus segmentations (e.g. the cell boundaries produced by Xenium Onboard Analysis, Space Ranger for Visium HD, Vizgen MERSCOPE, or a custom Cellpose/Baysor/StarDist run) MAY be stored inside the `.h5ad` or AnnData-Zarr file, under `uns['spatial'][library_id]['segmentation'][compartment]`.
 
-The polygons are stored as plain numeric arrays following the [GeoArrow](https://geoarrow.org/format.html) "separated offsets" memory layout, i.e. the layout produced by [`shapely.to_ragged_array`](https://shapely.readthedocs.io/en/stable/reference/shapely.to_ragged_array.html) and used by GeoParquet and SpatialData. Plain arrays are encoded identically in HDF5 and Zarr, so the segmentation is the same in both file formats, and it can be converted to a `geopandas.GeoDataFrame`, a SpatialData `shapes` element or a GeoParquet file without loss.
+The polygons are stored as plain numeric arrays following the [GeoArrow](https://geoarrow.org/format.html) offsets layout with interleaved coordinates, i.e. the layout produced by [`shapely.to_ragged_array`](https://shapely.readthedocs.io/en/stable/reference/shapely.to_ragged_array.html) and used by GeoParquet and SpatialData. Plain arrays are encoded identically in HDF5 and Zarr, so the segmentation is the same in both file formats, and it can be converted to a `geopandas.GeoDataFrame`, a SpatialData `shapes` element or a GeoParquet file without loss.
 
 ### Segmentation arrays
 
@@ -625,10 +632,10 @@ The polygons are stored as plain numeric arrays following the [GeoArrow](https:/
 |:--|:--|:--|:--|
 | `geometry_type` | REQUIRED | `str` | MUST be `"Polygon"` or `"MultiPolygon"`. |
 | `segment_id` | REQUIRED | `numpy.ndarray` of `str`, shape `(n_segments,)` | The identifier of each polygon, in the same order as the polygons. Values MUST be unique and MUST NOT be `"na"`. They are referenced by [`obs['segment_id']`](#segment_id). Segments without a corresponding observation (e.g. cells removed by quality control) MAY be kept. |
-| `coords` | REQUIRED | `numpy.ndarray` of `float32` or `float64`, shape `(n_vertices, 2)` | The *x* and *y* coordinates of all vertices, in the same coordinate system and unit as `obsm['spatial']` for this library (see [`uns['spatial']['coordinate_unit']`](#spatialcoordinate_unit)). Values MUST be finite. Each ring MUST be closed (its last vertex equals its first vertex). The exterior ring of a polygon MUST come first, followed by its holes, if any. |
-| `ring_offsets` | REQUIRED | `numpy.ndarray` of `int32` or `int64`, shape `(n_rings + 1,)` | Ring *i* is made of the vertices `coords[ring_offsets[i]:ring_offsets[i+1]]`. MUST start with `0`, be non-decreasing, and end with `n_vertices`. |
-| `polygon_offsets` | REQUIRED if `geometry_type` is `"MultiPolygon"`; otherwise MUST NOT be present | `numpy.ndarray` of `int32` or `int64`, shape `(n_polygons + 1,)` | Polygon *j* is made of the rings `ring_offsets[polygon_offsets[j]:polygon_offsets[j+1]]`. MUST start with `0`, be non-decreasing, and end with `n_rings`. |
-| `geometry_offsets` | REQUIRED | `numpy.ndarray` of `int32` or `int64`, shape `(n_segments + 1,)` | Segment *k* is made of the rings (Polygon) or of the polygons (MultiPolygon) between `geometry_offsets[k]` and `geometry_offsets[k+1]`. MUST start with `0`, be non-decreasing, and end with `n_rings` (Polygon) or `n_polygons` (MultiPolygon). |
+| `coords` | REQUIRED | `numpy.ndarray` of `float32` or `float64`, shape `(n_vertices, 2)` | The *x* and *y* coordinates of all vertices, in the same coordinate system and unit as `obsm['spatial']` for this library (see [`uns['spatial']['coordinate_unit']`](#spatialcoordinate_unit)). Values MUST be finite. Each ring MUST have at least 4 vertices and MUST be closed (its last vertex equals its first vertex). The exterior ring of a polygon MUST come first, followed by its holes, if any. |
+| `ring_offsets` | REQUIRED | `numpy.ndarray` of `int32` or `int64`, shape `(n_rings + 1,)` | Ring *i* is made of the vertices `coords[k]` with `ring_offsets[i] <= k < ring_offsets[i+1]` (half-open range). MUST start with `0`, be non-decreasing, and end with `n_vertices`. |
+| `polygon_offsets` | REQUIRED if `geometry_type` is `"MultiPolygon"`; otherwise MUST NOT be present | `numpy.ndarray` of `int32` or `int64`, shape `(n_polygons + 1,)` | Polygon *j* is made of the rings *i* with `polygon_offsets[j] <= i < polygon_offsets[j+1]` (half-open range). MUST start with `0`, be non-decreasing, and end with `n_rings`. |
+| `geometry_offsets` | REQUIRED | `numpy.ndarray` of `int32` or `int64`, shape `(n_segments + 1,)` | Segment *s* is made of the rings (Polygon) or of the polygons (MultiPolygon) *j* with `geometry_offsets[s] <= j < geometry_offsets[s+1]` (half-open range). MUST start with `0`, be non-decreasing, and end with `n_rings` (Polygon) or `n_polygons` (MultiPolygon). |
 | `metadata` | REQUIRED | `dict` | See [Segmentation metadata](#segmentation-metadata). |
 
 Polygons SHOULD be valid geometries (no self-intersection), as defined by the [OGC Simple Features](https://www.ogc.org/standard/sfa/) specification.
@@ -653,7 +660,7 @@ The following Python example shows how to convert polygons (e.g. read from a ven
 import numpy as np, shapely, geopandas as gpd
 
 # GeoDataFrame -> scFAIR
-geom_type, coords, offsets = shapely.to_ragged_array(gdf.geometry)
+geom_type, coords, offsets = shapely.to_ragged_array(gdf.geometry, include_z=False)  # coords: (n_vertices, 2)
 seg = {"geometry_type": "Polygon" if geom_type == shapely.GeometryType.POLYGON else "MultiPolygon",
        "segment_id": gdf.index.astype(str).to_numpy(),
        "coords": coords,
