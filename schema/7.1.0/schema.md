@@ -170,7 +170,7 @@ Reserved Names from previous schema versions that have since been deprecated MUS
 
 This includes names, emails, exact date of birth, or other PII for researchers or curators involved in the data generation and submission.
 
-**Ontology-dependent Metadata**. scFAIR requires ontology terms to enable search, comparison, and integration of data. With the exception of Cellosaurus, ontology terms for cell metadata MUST use [OBO-format identifiers](http://www.obofoundry.org/id-policy.html), meaning a CURIE (prefixed identifier) of the form **Ontology:Identifier**. For example, [EFO:0000001](https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0000001) is a term in the Experimental Factor Ontology (EFO). Cellosaurus requires a prefixed identifier of the form **Ontology_Identifier** such as [CVCL_1P02](https://www.cellosaurus.org/CVCL_1P02).
+**Ontology-dependent Metadata**. scFAIR requires ontology terms to enable search, comparison, and integration of data. With the exception of Cellosaurus and of the UniProt identifiers (`uniprot:` and `anti-uniprot:`), ontology terms for cell metadata MUST use [OBO-format identifiers](http://www.obofoundry.org/id-policy.html), meaning a CURIE (prefixed identifier) of the form **Ontology:Identifier**. For example, [EFO:0000001](https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0000001) is a term in the Experimental Factor Ontology (EFO). Cellosaurus requires a prefixed identifier of the form **Ontology_Identifier** such as [CVCL_1P02](https://www.cellosaurus.org/CVCL_1P02). UniProt identifiers are a UniProtKB accession prefixed with `uniprot:` (e.g. `"uniprot:P08575"`), or with `anti-uniprot:` for an antibody against that protein, as described in [`experimental_condition_ontology_term_id`](#experimental_condition_ontology_term_id).
 
 The most accurate ontology term MUST always be used. If an exact or approximate ontology term is not available, a new term may be requested:
 
@@ -180,16 +180,20 @@ The most accurate ontology term MUST always be used. If an exact or approximate 
 
 Terms documented as obsolete in an ontology MUST NOT be used. For example, [EFO:0009310](https://www.ebi.ac.uk/ols4/ontologies/efo/classes/http%253A%252F%252Fwww.ebi.ac.uk%252Fefo%252FEFO_0009310) for *obsolete_10x v2* was marked as obsolete in EFO version 3.31.0 and replaced by [EFO:0009899](https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0009899) for *10x 3' v2*.
 
-Of note, for tissue, cell type, and stage terms, the collected-metazoan or composite-metazoan version of the [Uberon multi-species anatomy ontology] SHOULD be used. The collected ontology merges Uberon itself with the CL ontology, and several taxon-specific ontologies (e.g., FBbt, ZFA, FBdv), describing anatomy, and developmental and life stages. Life-stage ontologies that are not part of the metazoan products, such as `HsapDv` and `ZFS`, ship in `collected-lifestages` instead. The composite ontology is derived from the collected ontology, by removing, wherever possible, the taxon-specific terms, and mapping them to the corresponding taxon-neutral terms from Uberon, resulting in less redundancy (see [Combined Multispecies Ontologies document](https://obophenotype.github.io/uberon/combined_multispecies/) for more information). <br />
+Of note, for tissue, cell type, and stage terms, the validation source is the [Uberon collected metazoan ontology] (`collected-metazoan`) of the [Uberon multi-species anatomy ontology]. It merges Uberon itself with the CL ontology and with taxon-specific ontologies describing anatomy (e.g. FBbt, ZFA, WBbt, XAO) and developmental and life stages (e.g. HsapDv, MmusDv, FBdv, WBls, and Uberon's species-specific life-stage ontologies such as RnorDv or GgalDv). The [Uberon composite metazoan ontology] (`composite-metazoan`) is derived from the collected ontology by removing, wherever possible, the taxon-specific terms, and mapping them to the corresponding taxon-neutral terms from Uberon, resulting in less redundancy (see [Combined Multispecies Ontologies document](https://obophenotype.github.io/uberon/combined_multispecies/) for more information). `composite-metazoan` MAY be used to search for terms or to roll annotations up to taxon-neutral terms, but not for validation, because it drops merged taxon-specific identifiers that this schema allows (e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/fbbt/classes?obo_id=FBbt%3A00000015"><code>FBbt:00000015</code></a> for <i>thorax</i>). <br />
 - Whenever possible, the taxon-neutral Uberon term SHOULD be used.
 - A taxon-specific term MUST be used if it is the most precise term available, and corresponds to the correct taxon for the experiment.<br />
-- From the composite and collected versions of Uberon, any term descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0001062"><code>UBERON:0001062</code></a> for <i>anatomical entity</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/cl/terms?obo_id=CL:0000000"><code>CL:0000000</code></a> for <i>cell</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0000105"><code>UBERON:0000105</code></a> for <i>life cycle stage</i>, **or** any term from an imported ontology cross-referenced to them, MUST be used.
+- For Metazoa, a tissue, cell type or development stage term MUST be a descendant in `collected-metazoan` of <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0001062"><code>UBERON:0001062</code></a> for <i>anatomical entity</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/cl/terms?obo_id=CL:0000000"><code>CL:0000000</code></a> for <i>cell</i>, or <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0000105"><code>UBERON:0000105</code></a> for <i>life cycle stage</i> respectively, cross-referenced terms included, unless the field definition gives another validation root.
 
-**Ontologies by clade.** The ontologies recognised by this schema fall into a **taxon-neutral core** (`UBERON:`, `CL:`, `MONDO:`, `PATO:`, `EFO:`, `CHEBI:`, `uniprot:`) and a set of **clade-specific extensions** (`ZFA:`, `ZFS:`, `XAO:`, `FBbt:`, `FBdv:`, `WBbt:`, `WBls:`, `HsapDv:`, `MmusDv:`, `CEPH:`, `CTENO:`, `PORO:`, `HAO:` for Metazoa; `PO:`, `TO:`, `PECO:`, `PSO:` for <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i>). Whenever a taxon-neutral term is an adequate description it SHOULD be preferred; a clade-specific term MUST be used where it is more precise, or where the core does not cover the clade at all.
+**Descendants and cross-referenced terms.** In this schema, a *descendant* of a term X is any term in the transitive `is_a` (`rdfs:subClassOf`) closure below X, counting the genus of logical definitions (equivalence axioms, `intersection_of` in OBO format); other relations such as `part_of` are not followed. The closure is computed in `collected-metazoan`, or, for the ontologies marked **standalone** in [Appendix B](#appendix-b-relevant-ontologies), in the ontology itself. X itself is included only where the text says so (e.g. "X or one of its descendants", "X and its descendants"). A *cross-referenced* term is a taxon-specific term (e.g. a `FBbt:`, `ZFA:` or `WBls:` term) that `collected-metazoan` merges below one of the roots above, usually through a logical definition of the form "Uberon or CL term *in taxon*".
+
+**Ontologies by clade.** The ontologies recognised by this schema fall into a **taxon-neutral core** (`UBERON:`, `CL:` and `MONDO:` for Metazoa; `PATO:`, `EFO:`, `CHEBI:`, `uniprot:`, `NCBITaxon:` and Cellosaurus `CVCL_` for any organism) and a set of **clade-specific extensions** (`ZFA:`, `ZFS:`, `XAO:`, `FBbt:`, `FBdv:`, `WBbt:`, `WBls:`, `HsapDv:`, `HANCESTRO:`, `AfPO:`, `MmusDv:`, the other species stage ontologies merged into Uberon such as `RnorDv:` or `GgalDv:`, `CEPH:`, `CTENO:`, `PORO:`, `HAO:` for Metazoa; `PO:`, `TO:`, `PECO:`, `PSO:` for <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i>). Whenever a taxon-neutral term is an adequate description it SHOULD be preferred; a clade-specific term MUST be used where it is more precise, or where the core does not cover the clade at all.
 
 [Appendix B](#appendix-b-relevant-ontologies) is the authoritative index. For each ontology it gives the clade covered, the fields it applies to, the **validation root** its terms MUST descend from, and whether it is distributed inside a Uberon multi-species product. The field definitions below refer to Appendix B rather than restating it.
 
-Note that the `UBERON:0001062` / `CL:0000000` / `UBERON:0000105` descendant requirement stated immediately above is satisfied only by ontologies that are actually merged into a Uberon multi-species product. Ontologies marked **standalone** in Appendix B &mdash; currently `HAO:` and the four Planteome ontologies &mdash; carry no Uberon or CL cross-reference, and their terms MUST instead be validated against the root given in Appendix B.
+Note that the `UBERON:0001062` / `CL:0000000` / `UBERON:0000105` descendant requirement stated above is satisfied only by ontologies that are actually merged into `collected-metazoan`. Ontologies marked **standalone** in Appendix B (currently `ZFS:`, `HAO:` and the four Planteome ontologies) are in no Uberon product, and their terms MUST instead be validated against the root given in Appendix B.
+
+**Multiple terms.** Where a field allows several terms or values separated by the delimiter `" || "`, its definition requires them in "ascending lexical order", which in this schema means Unicode code-point order (the order of Python's `sorted()` on `str` values): digits sort before uppercase letters, and uppercase letters before lowercase letters, e.g. `"EFO:0001702"` before `"anti-uniprot:Q99467"`.
 
 ## `X` (Matrix Layers)
 
@@ -409,17 +413,20 @@ The following table describes the matrix data and layers requirements that are *
           <li>If the organoid is a gastruloid, it is STRONGLY RECOMMENDED that the value is <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0004734"><code>UBERON:0004734</code></a> for <i>gastrula</i>.</li>
         </ul>
         Otherwise, if <code>tissue_type</code> is <code>"organoid"</code> or <code>"tissue"</code> then MUST be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0001062"><code>UBERON:0001062</code></a> for <i>anatomical entity</i> <b>or</b> any term from an imported ontology cross-referenced to it, e.g., <a href="https://www.ebi.ac.uk/ols4/ontologies/fbbt/classes?obo_id=FBbt%3A10000000"><code>FBbt:10000000</code></a> for <i>anatomical entity</i> in <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A7147"><code>NCBITaxon:7147</code></a> for <i>Diptera</i> and its descendants.<br/><br/>
+       In this <code>"organoid"</code>/<code>"tissue"</code> branch, the term MUST use a prefix listed in <a href="#b1-taxon-neutral-core-and-clade-specific-ontologies">Appendix B.1</a> for this field and for the clade of <code>organism_ontology_term_id</code> (the taxon-neutral core plus the rows of that clade). Other ontologies that <code>collected-metazoan</code> merges below <code>UBERON:0001062</code> (<code>GO:</code>, <code>NCBITaxon:</code>, <code>COB:</code>, the Allen brain atlases <code>DHBA:</code>, <code>HBA:</code>, <code>MBA:</code>, <code>DMBA:</code> and <code>PBA:</code>, <code>EMAPA:</code>, <code>MA:</code> and <code>EHDAA2:</code>) MUST NOT be used; in particular, human and mouse tissues use <code>UBERON:</code> terms.<br/><br/>
        In this <code>"organoid"</code>/<code>"tissue"</code> branch, the following terms MUST NOT be used, as they describe cells, sub-cellular components, whole organisms of a given sex, or placeholders rather than anatomical entities:
        <ul>
          <li><a href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL%3A0000000"><code>CL:0000000</code></a> for <i>cell</i> and its descendants, including the cross-referenced cell terms <a href="https://www.ebi.ac.uk/ols4/ontologies/fbbt/classes?obo_id=FBbt%3A00007002"><code>FBbt:00007002</code></a> for <i>cell</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/zfa/classes?obo_id=ZFA%3A0009000"><code>ZFA:0009000</code></a> for <i>cell</i> and <a href="https://www.ebi.ac.uk/ols4/ontologies/wbbt/classes?obo_id=WBbt%3A0004017"><code>WBbt:0004017</code></a> for <i>Cell</i>, and their descendants. Cell types belong in <code>cell_type_ontology_term_id</code>, or in this field only when <code>tissue_type</code> is <code>"primary cell culture"</code></li>
          <li><a href="https://www.ebi.ac.uk/ols4/ontologies/wbbt/classes?obo_id=WBbt%3A0006803"><code>WBbt:0006803</code></a> for <i>Nucleus</i> and its descendants</li>
+         <li><a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0003100"><code>UBERON:0003100</code></a> for <i>female organism</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0003101"><code>UBERON:0003101</code></a> for <i>male organism</i> and <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0007197"><code>UBERON:0007197</code></a> for <i>hermaphroditic organism</i>, and their descendants (the sex belongs in <code>sex_ontology_term_id</code>)</li>
          <li><a href="https://www.ebi.ac.uk/ols4/ontologies/wbbt/classes?obo_id=WBbt%3A0007849"><code>WBbt:0007849</code></a> for <i>hermaphrodite</i>, <a href="https://www.ebi.ac.uk/ols4/ontologies/wbbt/classes?obo_id=WBbt%3A0007850"><code>WBbt:0007850</code></a> for <i>male</i>, and <a href="https://www.ebi.ac.uk/ols4/ontologies/wbbt/classes?obo_id=WBbt%3A0008595"><code>WBbt:0008595</code></a> for <i>female</i></li>
          <li><a href="https://www.ebi.ac.uk/ols4/ontologies/zfa/classes?obo_id=ZFA%3A0001093"><code>ZFA:0001093</code></a> for <i>unspecified</i></li>
+         <li><a href="https://www.ebi.ac.uk/ols4/ontologies/hao/classes?obo_id=HAO%3A0000013"><code>HAO:0000013</code></a> for <i>cell</i> and <a href="https://www.ebi.ac.uk/ols4/ontologies/hao/classes?obo_id=HAO%3A0000014"><code>HAO:0000014</code></a> for <i>cell component</i>, and their descendants</li>
        </ul>
-       If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i> or one of its descendants, the <code>"cell line"</code> and <code>"primary cell culture"</code> branches above are unchanged, but Uberon does not cover Viridiplantae: the final <code>"organoid"</code>/<code>"tissue"</code> branch is instead the most accurate descendant of <a href="http://browser.planteome.org/amigo/term/PO:0025131"><code>PO:0025131</code></a> for <i>plant anatomical entity</i>, excluding <a href="http://browser.planteome.org/amigo/term/PO:0009002"><code>PO:0009002</code></a> for <i>plant cell</i> and its descendants, which belong in <code>cell_type_ontology_term_id</code>. There is no Uberon fallback for Viridiplantae, so Note 1 below and the Uberon example in Note 2 apply to Metazoa only; the multi-term rule of Note 2 applies to all organisms.<br/><br/>
-       If <code>organism_ontology_term_id</code> is a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A7399"><code>NCBITaxon:7399</code></a> for <i>Hymenoptera</i>, this MAY instead be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/hao/classes?obo_id=HAO%3A0000000"><code>HAO:0000000</code></a> for <i>anatomical entity</i>. <code>HAO:</code> is not merged into any Uberon multi-species product, so such a term satisfies this field by virtue of this clause rather than by a Uberon cross-reference.<br/><br/>
-       <b>Note 1:</b> A taxon-specific term MUST be used if it is the most precise term available, and corresponds to the correct taxon for the experiment. Otherwise, a taxon-neutral Uberon term SHOULD be used.<br/><br/>
-       <b>Note 2:</b> The value MAY be a combination of terms in ascending lexical order separated by the delimiter <code>" || "</code> with no duplication of terms. For example, for <i>Drosophila melanogaster</i>, this entry could be <code>"FBbt:00000015 || FBbt:00000020"</code> for <code>"thorax || abdomen"</code> as a substitute for "body without head" since this term does not exist in the ontology. In addition, even if <code>"FBbt:00000004 || FBbt:00000015 || FBbt:00000020"</code> for <code>"head || thorax || abdomen"</code> could be used to describe the whole fly, we rather recommend using the unique term <code>"UBERON:0000468"</code> for <code>"multicellular organism"</code>.
+       If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i> or one of its descendants, the <code>"cell line"</code> and <code>"primary cell culture"</code> branches above are unchanged, but Uberon does not cover Viridiplantae: the final <code>"organoid"</code>/<code>"tissue"</code> branch is instead the most accurate descendant of <a href="http://browser.planteome.org/amigo/term/PO:0025131"><code>PO:0025131</code></a> for <i>plant anatomical entity</i>, excluding <a href="http://browser.planteome.org/amigo/term/PO:0009002"><code>PO:0009002</code></a> for <i>plant cell</i> and its descendants, which belong in <code>cell_type_ontology_term_id</code>. There is no Uberon fallback for Viridiplantae, so Note 1 below and the examples in Note 2 apply to Metazoa only; the multi-term rule of Note 2 applies to all organisms.<br/><br/>
+       If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A7399"><code>NCBITaxon:7399</code></a> for <i>Hymenoptera</i> or one of its descendants, this MAY instead be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/hao/classes?obo_id=HAO%3A0000000"><code>HAO:0000000</code></a> for <i>anatomical entity</i>. <code>HAO:</code> is not merged into any Uberon multi-species product, so such a term satisfies this field by virtue of this clause rather than by a Uberon cross-reference.<br/><br/>
+       <b>Note 1:</b> A taxon-specific term MUST be used if it is the most precise term available, and corresponds to the correct taxon for the experiment. A taxon-restricted equivalent or subclass of a taxon-neutral term counts as more precise and MUST be used, e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/fbbt/classes?obo_id=FBbt%3A00000001"><code>FBbt:00000001</code></a> for <i>organism</i> (defined as <code>UBERON:0000468</code> for <i>multicellular organism</i> in <i>Drosophila melanogaster</i>) rather than <code>UBERON:0000468</code>. Otherwise, a taxon-neutral Uberon term SHOULD be used.<br/><br/>
+       <b>Note 2:</b> The value MAY be a combination of terms in ascending lexical order separated by the delimiter <code>" || "</code> with no duplication of terms. For example, for <i>Drosophila melanogaster</i>, this entry could be <code>"FBbt:00000015 || FBbt:00000020"</code> for <code>"thorax || abdomen"</code> as a substitute for "body without head" since this term does not exist in the ontology. In addition, even if <code>"FBbt:00000004 || FBbt:00000015 || FBbt:00000020"</code> for <code>"head || thorax || abdomen"</code> could be used to describe the whole fly, we rather recommend using the unique term <code>"FBbt:00000001"</code> for <code>"organism"</code>.
       </td>
   </tr>
 </tbody></table>
@@ -477,15 +484,15 @@ The following table describes the matrix data and layers requirements that are *
           <code>assay_ontology_term_id</code> is a descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010961"><code>"EFO:0010961"</code></a> for <i>Visium Spatial Gene Expression</i>,<br/><code>uns['spatial']['is_single']</code> is <code>True</code>,<br/>and the corresponding value of <code>in_tissue</code> is <code>0</code>
         </li>
       </ul>
-      If <code>tissue_type</code> is <code>"cell line"</code>, this MAY be <code>"na"</code>, but then all observations where <code>tissue_type</code> is <code>"cell line"</code> MUST be <code>"na"</code>.<br/><br/>The following CL terms MUST NOT be used:
+      If <code>tissue_type</code> is <code>"cell line"</code>, this MAY be <code>"na"</code>, but then all observations where <code>tissue_type</code> is <code>"cell line"</code> MUST be <code>"na"</code>.<br/><br/>The following terms MUST NOT be used:
       <ul>
         <li><a href="https://www.ebi.ac.uk/ols4/ontologies/cl/terms?obo_id=CL:0000255"><code>"CL:0000255"</code></a> for <i>eukaryotic cell</i></li>
         <li><a href="https://www.ebi.ac.uk/ols4/ontologies/cl/terms?obo_id=CL:0000257"><code>"CL:0000257"</code></a> for <i>Eumycetozoan cell</i></li>
-        <li><a href="https://www.ebi.ac.uk/ols4/ontologies/cl/terms?obo_id=CL:0000548"><code>"CL:0000548"</code></a> for <i>animal cell</i></li>
+        <li>for <i>Caenorhabditis elegans</i> (<a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A6239"><code>"NCBITaxon:6239"</code></a>), <a href="https://www.ebi.ac.uk/ols4/ontologies/wbbt/classes?obo_id=WBbt%3A0006803"><code>"WBbt:0006803"</code></a> for <i>Nucleus</i> and its descendants</li>
       </ul>
       Otherwise, this MUST be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/cl/terms?obo_id=CL:0000000"><code>CL:0000000</code></a> for <i>cell</i> <b>or</b> any term from an imported ontology cross-referenced to it, e.g., <a href="https://www.ebi.ac.uk/ols4/ontologies/fbbt/terms?obo_id=FBbt:00007002"><code>FBbt:00007002</code></a> for <i>cell</i> in <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/terms?obo_id=NCBITaxon:7147"><code>NCBITaxon:7147</code></a> for <i>Diptera</i> and its descendants.<br/><br/>
        If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i> or one of its descendants, the <code>"unknown"</code>, <code>"na"</code> and excluded-term rules above are unchanged, but CL contains no non-obsolete plant cell terms: the final branch is instead the most accurate descendant of <a href="http://browser.planteome.org/amigo/term/PO:0009002"><code>PO:0009002</code></a> for <i>plant cell</i>. There is no CL fallback for Viridiplantae, so Note 1 below applies to Metazoa only; the multi-term rule of Note 2 applies to all organisms.<br/><br/>
-       <b>Note 1:</b> A taxon-specific term MUST be used if it is the most precise term available, and corresponds to the correct taxon for the experiment. Otherwise, a taxon-neutral CL term SHOULD be used.<br/><br/>
+       <b>Note 1:</b> A taxon-specific term MUST be used if it is the most precise term available, and corresponds to the correct taxon for the experiment. A taxon-restricted equivalent or subclass of a taxon-neutral term counts as more precise and MUST be used (see Note 1 of <a href="#tissue_ontology_term_id"><code>tissue_ontology_term_id</code></a>). Otherwise, a taxon-neutral CL term SHOULD be used.<br/><br/>
        <b>Note 2:</b> The value MAY be a combination of terms in ascending lexical order separated by the delimiter <code>" || "</code> with no duplication of terms. For example, for <i>Drosophila melanogaster</i>, this entry could be <code>"FBbt:00003731 || FBbt:00003736"</code> for <code>"T4 neuron || T5 neuron"</code>. Even though, in this case, <code>"FBbt:00003726"</code> for <code>"T neuron"</code> could be used (as direct ascendant of both terms), this feature is meant to allow for more precise annotation of cell-types, preventing loss of information.
     </td>
   </tr>
@@ -537,8 +544,13 @@ The following table describes the matrix data and layers requirements that are *
       <td>
         Please refer to <a href="#appendix-b-relevant-ontologies">Appendix B</a> for relevant developmental ontologies according to your species.<br/><br/>
         If <code>tissue_type</code> is <code>"cell line"</code>, this MUST be <code>"na"</code>.<br/><br/>If unavailable, this MUST be <code>"unknown"</code>.<br/><br/>
-        Otherwise, this MUST be the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/terms?obo_id=UBERON%3A0000105"><code>UBERON:0000105</code></a> for <i>life cycle stage</i> <b>or</b> any term from an imported ontology cross-referenced to it, e.g., <a href="https://www.ebi.ac.uk/ols4/ontologies/hsapdv/terms?obo_id=HsapDv%3A0000000"><code>HsapDv:0000000</code></a> for <i>life cycle stage</i> in <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A9606"><code>NCBITaxon:9606</code></a> for <i>Homo sapiens</i>, excluding <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0000071"><code>UBERON:0000071</code></a> for <i>death stage</i>, and <a href="https://www.ebi.ac.uk/ols4/ontologies/zfs/classes?obo_id=ZFS%3A0000000"><code>ZFS:0000000</code></a> for <i>unknown</i> (<code>"unknown"</code> MUST be used instead).<br/><br/>
-          <b>Note 1:</b> When a taxon-specific developmental stage ontology is available for the organism under study, terms from that ontology MUST be preferred over taxon-neutral UBERON terms where a more precise match exists.<br/><br/>
+        Otherwise, for Metazoa, this MUST be either:
+        <ul>
+          <li>the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/terms?obo_id=UBERON%3A0000105"><code>UBERON:0000105</code></a> for <i>life cycle stage</i> <b>or</b> any term from an imported ontology cross-referenced to it, e.g., <a href="https://www.ebi.ac.uk/ols4/ontologies/hsapdv/terms?obo_id=HsapDv%3A0000000"><code>HsapDv:0000000</code></a> for <i>life cycle stage</i> in <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A9606"><code>NCBITaxon:9606</code></a> for <i>Homo sapiens</i>, excluding <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0000071"><code>UBERON:0000071</code></a> for <i>death stage</i>, and <a href="https://www.ebi.ac.uk/ols4/ontologies/zfs/classes?obo_id=ZFS%3A0000000"><code>ZFS:0000000</code></a> for <i>unknown</i> (<code>"unknown"</code> MUST be used instead); or</li>
+          <li>for an organism covered by a row of the table below that gives a taxon-specific validation root, the most accurate term allowed by that root.</li>
+        </ul>
+        These branches are alternatives: a taxon-specific root does not remove the first branch, and a taxon-neutral <code>UBERON:</code> term remains valid when no more precise taxon-specific term exists (Note 1).<br/><br/>
+          <b>Note 1:</b> When a taxon-specific developmental stage ontology is available for the organism under study, terms from that ontology MUST be preferred over taxon-neutral UBERON terms where a more precise match exists. A taxon-restricted equivalent or subclass of a taxon-neutral term counts as more precise (see Note 1 of <a href="#tissue_ontology_term_id"><code>tissue_ontology_term_id</code></a>).<br/><br/>
           <b>Note 2:</b> The value MAY be a combination of terms in ascending lexical order separated by the delimiter <code>" || "</code> with no duplication of terms. This feature is meant to prevent loss of information when multiple samples are pooled but without a way to later demultiplex & assign each cell back to the original pre-pooled sample. For example, for <i>Homo sapiens</i>, this entry could be <code>"HsapDv:0000124 || HsapDv:0000130"</code> for <code>"30-year-old stage || 36-year-old stage"</code> instead of <code>"HsapDv:0000238"</code> for <code>"fourth decade stage"</code> which would be a unique term, but with loss of information.<br/><br/>
           If <code>organism_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i> or one of its descendants, the <code>"na"</code> and <code>"unknown"</code> rules above are unchanged, but Uberon does not cover Viridiplantae: the value MUST instead be the most accurate descendant of <a href="http://browser.planteome.org/amigo/term/PO:0009012"><code>PO:0009012</code></a> for <i>plant structure development stage</i>.<br/><br/>
           The following organism-specific ontologies are recognized. For Metazoa their terms are valid in addition to UBERON; for <i>Viridiplantae</i>, <code>PO:</code> replaces UBERON entirely, as stated above:
@@ -547,36 +559,52 @@ The following table describes the matrix data and layers requirements that are *
               <th>Organism</th>
               <th><code>organism_ontology_term_id</code></th>
               <th>Ontology prefix</th>
+              <th>Validation root</th>
               <th>Notes</th>
             </tr>
             <tr>
               <td><i>Homo sapiens</i></td>
               <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A9606"><code>NCBITaxon:9606</code></a></td>
               <td><code>HsapDv:</code></td>
-              <td></td>
+              <td>the most accurate descendant of<br/><a href="https://www.ebi.ac.uk/ols4/ontologies/hsapdv/classes?obo_id=HsapDv%3A0000000"><code>HsapDv:0000000</code></a> for <i>life cycle stage</i></td>
+              <td><code>HsapDv:</code> is merged into<br/><code>collected-metazoan</code>.</td>
             </tr>
             <tr>
               <td><i>Mus musculus</i></td>
-              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A10090"><code>NCBITaxon:10090</code></a></td>
+              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A10090"><code>NCBITaxon:10090</code></a> or one of its descendants</td>
               <td><code>MmusDv:</code></td>
-              <td></td>
+              <td>the most accurate descendant of<br/><a href="https://www.ebi.ac.uk/ols4/ontologies/mmusdv/classes?obo_id=MmusDv%3A0000000"><code>MmusDv:0000000</code></a> for <i>life cycle stage</i></td>
+              <td><code>MmusDv:</code> is merged into<br/><code>collected-metazoan</code>.</td>
             </tr>
             <tr>
               <td><i>Caenorhabditis elegans</i></td>
               <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A6239"><code>NCBITaxon:6239</code></a></td>
               <td><code>WBls:</code></td>
+              <td>
+                <a href="https://www.ebi.ac.uk/ols4/ontologies/wbls/classes?obo_id=WBls%3A0000669"><code>WBls:0000669</code></a> for <i>unfertilized egg Ce</i>,<br/>
+                the most accurate descendant of<br/>
+                <a href="https://www.ebi.ac.uk/ols4/ontologies/wbls/classes?obo_id=WBls%3A0000803"><code>WBls:0000803</code></a> for <i>C. elegans life stage<br/>occurring during embryogenesis</i>, or<br/>
+                the most accurate descendant of<br/>
+                <a href="https://www.ebi.ac.uk/ols4/ontologies/wbls/classes?obo_id=WBls%3A0000804"><code>WBls:0000804</code></a> for <i>C. elegans life stage<br/>occurring post embryogenesis</i>
+              </td>
               <td></td>
             </tr>
             <tr>
               <td><i>Danio rerio</i></td>
               <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A7955"><code>NCBITaxon:7955</code></a></td>
               <td><code>ZFS:</code></td>
-              <td></td>
+              <td>
+                the most accurate descendant of<br/>
+                <a href="https://www.ebi.ac.uk/ols4/ontologies/zfs/classes?obo_id=ZFS%3A0100000"><code>ZFS:0100000</code></a> for <i>zebrafish stage</i>,<br/>
+                excluding <a href="https://www.ebi.ac.uk/ols4/ontologies/zfs/classes?obo_id=ZFS%3A0000000"><code>ZFS:0000000</code></a> for <i>unknown</i>
+              </td>
+              <td><code>ZFS:</code> is in no Uberon product<br/>(<b>standalone</b>): its descendants are<br/>computed in ZFS itself.</td>
             </tr>
             <tr>
               <td><i>Xenopus</i></td>
-              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A8353"><code>NCBITaxon:8353</code></a></td>
+              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A8353"><code>NCBITaxon:8353</code></a> or one of its descendants</td>
               <td><code>XAO:</code></td>
+              <td>first branch (<code>UBERON:0000105</code>)</td>
               <td>
                 No dedicated stage ontology exists;<br/>
                 XAO carries its own stage terms under<br/>
@@ -591,8 +619,15 @@ The following table describes the matrix data and layers requirements that are *
             </tr>
             <tr>
               <td><i>Diptera</i></td>
-              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A7147"><code>NCBITaxon:7147</code></a></td>
+              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A7147"><code>NCBITaxon:7147</code></a> or one of its descendants</td>
               <td><code>FBdv:</code></td>
+              <td>
+                the most accurate descendant of<br/>
+                <a href="https://www.ebi.ac.uk/ols4/ontologies/fbdv/classes?obo_id=FBdv%3A00007014"><code>FBdv:00007014</code></a> for <i>adult age in days</i>, or<br/>
+                the most accurate descendant of<br/>
+                <a href="https://www.ebi.ac.uk/ols4/ontologies/fbdv/classes?obo_id=FBdv%3A00005259"><code>FBdv:00005259</code></a> for <i>developmental stage</i>,<br/>
+                excluding <a href="https://www.ebi.ac.uk/ols4/ontologies/fbdv/classes?obo_id=FBdv%3A00007012"><code>FBdv:00007012</code></a> for <i>life stage</i>
+              </td>
               <td>
                 Built for <i>Drosophila melanogaster</i><br/>
                 (<code>NCBITaxon:7227</code>). For any other<br/>
@@ -604,18 +639,41 @@ The following table describes the matrix data and layers requirements that are *
             </tr>
             <tr>
               <td><i>Ctenophora</i></td>
-              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A10197"><code>NCBITaxon:10197</code></a></td>
+              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A10197"><code>NCBITaxon:10197</code></a> or one of its descendants</td>
               <td><code>CTENO:</code></td>
+              <td>first branch (<code>UBERON:0000105</code>)</td>
               <td>CTENO carries its own stage terms,<br/>e.g. <code>CTENO:0000024</code> for <i>cydippid stage</i>.</td>
             </tr>
             <tr>
+              <td><i>Cephalopoda</i></td>
+              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A6605"><code>NCBITaxon:6605</code></a> or one of its descendants</td>
+              <td><code>CEPH:</code></td>
+              <td>first branch (<code>UBERON:0000105</code>)</td>
+              <td>CEPH carries a few stage terms,<br/>e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/ceph/classes?obo_id=CEPH%3A0000127"><code>CEPH:0000127</code></a> for <i>hatchling stage</i>.</td>
+            </tr>
+            <tr>
+              <td><i>Porifera</i></td>
+              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A6040"><code>NCBITaxon:6040</code></a> or one of its descendants</td>
+              <td><code>PORO:</code></td>
+              <td>first branch (<code>UBERON:0000105</code>)</td>
+              <td>PORO carries a few stage terms,<br/>e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/poro/classes?obo_id=PORO%3A0000420"><code>PORO:0000420</code></a> for <i>olynthus stage</i>.</td>
+            </tr>
+            <tr>
+              <td>The species of each of Uberon's species-specific life-stage ontologies, e.g. <i>Rattus norvegicus</i>, <i>Gallus gallus</i></td>
+              <td>The taxon of the ontology (listed in <a href="#b1-taxon-neutral-core-and-clade-specific-ontologies">Appendix B.1</a>) or one of its descendants, e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A10116"><code>NCBITaxon:10116</code></a> for <code>RnorDv:</code>, <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A9031"><code>NCBITaxon:9031</code></a> for <code>GgalDv:</code></td>
+              <td><code>AcarDv:</code>, <code>BtauDv:</code>, <code>CfamDv:</code>, <code>ChirDv:</code>, <code>CporDv:</code>, <code>DpseDv:</code>, <code>DsimDv:</code>, <code>EcabDv:</code>, <code>FcatDv:</code>, <code>GgalDv:</code>, <code>GgorDv:</code>, <code>MdomDv:</code>, <code>MmulDv:</code>, <code>OanaDv:</code>, <code>OariDv:</code>, <code>OcunDv:</code>, <code>PpanDv:</code>, <code>PtroDv:</code>, <code>RnorDv:</code>, <code>SscrDv:</code>, <code>SsalDv:</code></td>
+              <td>first branch (<code>UBERON:0000105</code>)</td>
+              <td>Merged into <code>collected-metazoan</code>.<br/>Each prefix only for its own species.</td>
+            </tr>
+            <tr>
               <td><i>Viridiplantae</i></td>
-              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a></td>
+              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> or one of its descendants</td>
               <td><code>PO:</code></td>
-              <td>Descendant of <code>PO:0009012</code> for<br/><i>plant structure development stage</i>.<br/>No taxon-neutral fallback exists.</td>
+              <td>the most accurate descendant of<br/><code>PO:0009012</code> for<br/><i>plant structure development stage</i></td>
+              <td>No taxon-neutral fallback exists.</td>
             </tr>
           </tbody></table>    
-          Terms from organism-specific ontologies MUST NOT be used for organisms that are not listed, or do not descend from a clade listed, in the table above or in <a href="#appendix-b-relevant-ontologies">Appendix B</a> (please contact maintainer if you need to add one). For unlisted organisms, a taxon-neutral <code>UBERON:</code> term MUST be used. The clade-specific ontologies that cover anatomy only (<code>CEPH:</code>, <code>PORO:</code> and <code>HAO:</code>) provide no developmental stage terms.
+          Terms from organism-specific ontologies MUST NOT be used for organisms that are not listed, or do not descend from a clade listed, in the table above or in <a href="#appendix-b-relevant-ontologies">Appendix B</a> (please contact maintainer if you need to add one). An organism that has no dedicated row uses the species stage ontology merged into Uberon for its species (row above <i>Viridiplantae</i>) if one exists, and otherwise a taxon-neutral <code>UBERON:</code> term. <code>HAO:</code> covers anatomy only and provides no developmental stage terms.
       </td>
   </tr>
 </tbody></table>
@@ -1846,10 +1904,14 @@ The following keys and values in `uns` are OPTIONAL. If the key is present, then
 This is the first fork of CELLxGENE schema. So, here are recorded the differences with CZI CELLxGENE schema v7.1.0
 
 * **Required ontologies**
-  * Moved the ontology table from [General Requirements](#general-requirements) as [Appendix B. Relevant ontologies](#appendix-b-relevant-ontologies). Since we don't enforce a schema-specific version anymore
-  * Recommended using the [Uberon collected metazoan ontology] or [Uberon composite metazoan ontology] version of [Uberon multi-species anatomy ontology], instead of taxon-specific ontologies, for anatomy, cell types, developemental and life stages
-  * Added plants (PO, PSO, TO, PECO) and other invertebrate ontologies (HAO, CTENO, CEPH, PORO).
-* Moved the **Important note on types** section to the [General Requirements](#general-requirements) section. Expanding on the difference between reported Python types and HDF5 inner typing
+  * Moved the **Required Ontologies** table of the CELLxGENE *Integration Metadata* section to [Appendix B. Relevant ontologies](#appendix-b-relevant-ontologies). Its *Release* column now gives a reference release instead of a release pinned to the schema version: later releases MAY be used, and terms that are obsolete in the release used MUST NOT be used
+  * Made the [Uberon collected metazoan ontology] (`collected-metazoan`) of the [Uberon multi-species anatomy ontology] the validation source for anatomy, cell types, and developmental and life stages; the [Uberon composite metazoan ontology] MAY be used for search and roll-up only, because it drops merged taxon-specific identifiers (e.g. `FBbt:00000015`)
+  * Defined in [General Requirements](#general-requirements) what a *descendant* is (transitive `is_a` closure, counting the genus of logical definitions, computed in `collected-metazoan` or, for a standalone ontology, in the ontology itself; the term itself only where stated) and what a *cross-referenced* term is
+  * Added plants (PO, PSO, TO, PECO), other invertebrate ontologies (HAO, CTENO, CEPH, PORO), and the Xenopus Anatomy Ontology (XAO), a vertebrate ontology that also carries the Xenopus stage terms
+  * Added [Appendix B.1](#b1-taxon-neutral-core-and-clade-specific-ontologies), which gives for each ontology its clade, the fields it applies to, its validation root and whether it is in `collected-metazoan`. The prefixes allowed in a field are those of the taxon-neutral core and of the organism's clade; `UBERON:`, `CL:` and `MONDO:` cover Metazoa only; Cellosaurus, HANCESTRO/AfPO, NCBITaxon, EFO and UniProt have their own rows; `ZFS:` is standalone (in no Uberon product) and `HsapDv:` is in `collected-metazoan`
+  * The rule requiring OBO-format identifiers now names its exceptions: Cellosaurus and the `uniprot:` / `anti-uniprot:` identifiers
+  * Defined "ascending lexical order", used by every multi-term field, as Unicode code-point order (uppercase letters before lowercase letters)
+* Expanded the **Note on types** of [General Requirements](#general-requirements) into an **Important note on types**, on the difference between reported Python types and HDF5 inner typing
 * **Required Gene Annotations**
   * This section was removed, but its content was moved to the [`index`](#index-1) subsection of [`var` and `raw.var`](#var-and-rawvar-gene-metadata) section where it immediately applies
   * CZI CELLxGENE schema only handles certain Taxons, and specify a fixed Ensembl release for each species that they "attach" to the schema version as fixed. scFAIR allows gene annotations from any Ensembl species, and any release present in the [Ensembl database](https://www.ensembl.org/index.html). You can check available species from [species.json](https://ftp.ebi.ac.uk/pub/ensemblorganisms/species.json)
@@ -1866,7 +1928,12 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * Modified `cell_type_ontology_term_id` and `cell_type` to allow for multiple terms with a separator ` || `
   * Modified `development_stage_ontology_term_id` and `development_stage` to allow for multiple terms with a separator ` || `
   * Made `experimental_condition_ontology_term_id` OPTIONAL, since if all values are `na` then the field MUST NOT be present.
-  * Removed some restriction in `tissue_ontology_term_id`, `cell_type_ontology_term_id`, `development_stage_ontology_term_id`, `experimental_condition_ontology_term_id`, and `disease_ontology_term_id` regarding certain basic terms that were previously not allowed (like 'cell' or 'organism'). It is clear enough that the more precise term should be used, and became impractical to update with new ontologies/species.
+  * `development_stage_ontology_term_id`: the CELLxGENE per-species roots (`ZFS:0100000` excluding `ZFS:0000000`; `FBdv:00007014` or `FBdv:00005259` excluding `FBdv:00007012`, for any dipteran; `WBls:0000669`, `WBls:0000803`, `WBls:0000804`) are alternatives to `UBERON:0000105` rather than replacements, so a taxon-neutral `UBERON:` term remains valid when no more precise taxon-specific term exists. For *Homo sapiens* and *Mus musculus* the value is the most accurate descendant of `HsapDv:0000000` and `MmusDv:0000000` *life cycle stage* (the root itself excluded), instead of the CELLxGENE `HsapDv:0000001` and `MmusDv:0000001` *life cycle*, which have no `is_a` descendants (their stages are attached to them by `part_of` only)
+  * `development_stage_ontology_term_id`: allowed the stage terms of `CEPH:` and `PORO:` for their clades, and those of Uberon's species-specific life-stage ontologies (e.g. `RnorDv:`, `GgalDv:`), each for its own species; an organism with no row in the table uses such an ontology if one exists for its species, otherwise `UBERON:`
+  * `tissue_ontology_term_id`: limited the prefixes to those listed in Appendix B.1 for the organism's clade, so that `GO:`, `NCBITaxon:`, `COB:`, the Allen brain atlases, `EMAPA:`, `MA:` and `EHDAA2:` terms merged into `collected-metazoan` are not allowed (human and mouse tissues use `UBERON:`, as in CELLxGENE)
+  * `tissue_ontology_term_id`: extended the exclusions with `CL:0000000` *cell* and its descendants (CELLxGENE excludes only the cross-referenced cell terms of fly, zebrafish and worm), `UBERON:0003100` *female organism*, `UBERON:0003101` *male organism*, `UBERON:0007197` *hermaphroditic organism*, `HAO:0000013` *cell* and `HAO:0000014` *cell component*, and their descendants
+  * `tissue_ontology_term_id`, `cell_type_ontology_term_id`, `development_stage_ontology_term_id`: a taxon-restricted equivalent or subclass of a taxon-neutral term (e.g. `FBbt:00000001` *organism* for `UBERON:0000468`) counts as more precise and MUST be used; the whole-fly example now recommends `FBbt:00000001`
+  * `cell_type_ontology_term_id`: dropped `CL:0000548` *animal cell* from the excluded terms, as it is obsolete in the pinned CL release
   * Updated `sex_ontology_term_id`, `tissue_ontology_term_id`, `cell_type_ontology_term_id`, `development_stage_ontology_term_id`, `experimental_condition_ontology_term_id`, `perturbation_types`, and `disease_ontology_term_id` to handle plants and new species such as invertebrates which were not handled before
 * [`obsm`](#obsm-embeddings) (Embeddings)
   * Modified [`X_{suffix}`](#x_suffix) section and related comments throughout the document to make the embedding optional for visualization (it was CELLxGENE-specific for its visualization portal)
@@ -1893,13 +1960,14 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
 * Changed the format of the tables, specifically Annotator -> Requirement, and created a specific field for the type, instead of merging with Value
 * Restored CELLxGENE rules that had been lost when splitting the schema:
   * The assay-specific [`X` (Matrix layers)](#x-matrix-layers) requirements for scRNA-seq (UMI and non-UMI) assays
-  * The `tissue_ontology_term_id` exclusions of cell terms (`CL:0000000`, `FBbt:00007002`, `ZFA:0009000`, `WBbt:0004017` and their descendants), `WBbt:0006803` *Nucleus*, the WBbt sex terms and `ZFA:0001093` *unspecified*
-  * The `development_stage_ontology_term_id` exclusions of `UBERON:0000071` *death stage* and `ZFS:0000000` *unknown*
+  * The `tissue_ontology_term_id` exclusions of the cross-referenced cell terms (`FBbt:00007002`, `ZFA:0009000`, `WBbt:0004017` and their descendants), `WBbt:0006803` *Nucleus*, the WBbt sex terms and `ZFA:0001093` *unspecified*
+  * The `cell_type_ontology_term_id` exclusion of `WBbt:0006803` *Nucleus* and its descendants for *Caenorhabditis elegans*
+  * The `development_stage_ontology_term_id` exclusions of `UBERON:0000071` *death stage* and `ZFS:0000000` *unknown*, and the per-species validation roots of `ZFS:`, `FBdv:` and `WBls:` (as alternatives to `UBERON:0000105`, see above)
   * The `uns` rule allowing `True`, `False` and `None` values
 * Synchronized with the final (approved) CELLxGENE schema v7.1.0:
   * Spatial rules now accept any descendant of `EFO:0920001` for *bead-based spatial transcriptomics* (e.g. *Slide-seqV2*, *Curio Seeker*) instead of an exact match on `EFO:0030062` for *Slide-seqV2*
   * Diet perturbations now also accept `EFO:0002756` for *fasting*, which maps to `"diet"` in `perturbation_types`
-  * Updated the ontology releases in [Appendix B](#appendix-b-relevant-ontologies) to those pinned by CELLxGENE v7.1.0 (CL, Cellosaurus, CHEBI, EFO, FBbt, FBdv, HANCESTRO, MONDO, NCBITaxon, Uberon and its multi-species products, UniProt, ZFA), and added the Xenopus Anatomy Ontology (XAO)
+  * Updated the ontology releases in [Appendix B](#appendix-b-relevant-ontologies) to those pinned by CELLxGENE v7.1.0 (CL, Cellosaurus, CHEBI, EFO, FBbt, FBdv, HANCESTRO, MONDO, NCBITaxon, Uberon and its multi-species products, UniProt, ZFA)
 * Fixed typos, broken links, malformed HTML and incorrect examples (ontology IDs and labels), and made `cell_type` REQUIRED like `cell_type_ontology_term_id`
 * Allowed `FBbt:` and `FBdv:` terms for any descendant of `NCBITaxon:7147` for *Diptera* (previously *Drosophila melanogaster* only, plus *Aedes aegypti* for `FBdv:`)
 * File formats (see [General Requirements](#general-requirements)):
@@ -1921,6 +1989,8 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * Added `intended_features` from the final CELLxGENE schema v7.1.0
 
 ## Appendix B. Relevant ontologies
+
+The *Release* column gives the reference release of each ontology, against which this schema version was written. Later releases MAY be used. Terms that are obsolete in the release used MUST NOT be used.
 
 | Ontology | Prefix | Release | Download |
 |:--|:--|:--|:--|
@@ -2013,35 +2083,66 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
 
 The ontologies above fall into two layers.
 
-A **taxon-neutral core** applies to every organism for which it provides an adequate description: [Uberon](https://obophenotype.github.io/uberon/) for anatomical entities and life cycle stages, the [Cell Ontology](https://obophenotype.github.io/cell-ontology/) for cell types, MONDO and PATO for disease and normal/healthy, and EFO, CHEBI and UniProt for experimental conditions. A taxon-neutral term SHOULD be preferred wherever it is adequate, because it maximises cross-species comparability and searchability.
+A **taxon-neutral core** applies to every organism for which it provides an adequate description: [Uberon](https://obophenotype.github.io/uberon/) for anatomical entities and life cycle stages, the [Cell Ontology](https://obophenotype.github.io/cell-ontology/) for cell types, MONDO and PATO for disease and normal/healthy, EFO, CHEBI and UniProt for experimental conditions (EFO also for assays), NCBITaxon for organisms and Cellosaurus for cell lines. Uberon, CL and MONDO cover Metazoa only. A taxon-neutral term SHOULD be preferred wherever it is adequate, because it maximises cross-species comparability and searchability.
 
 A set of **clade-specific ontologies** MUST be used where one provides a more precise term than the core for the taxon under study, or where the core does not cover the clade at all. The latter is the case for <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A33090"><code>NCBITaxon:33090</code></a> for <i>Viridiplantae</i>, which is outside the scope of both Uberon and CL.
 
-Most metazoan clade-specific ontologies are merged into the Uberon multi-species products, where `collected-metazoan` = `collected-vertebrate` + `collected-drosophila` + `collected-worm` + `CEPH` + `CTENO` + `PORO`. Two caveats follow from the Uberon build: `collected-human` = `EHDAA2` + `AEO` and `collected-zebrafish` = `ZFA` only, so `HsapDv:` and `ZFS:` are **not** in the metazoan products and ship in `collected-lifestages` instead. Ontologies marked **standalone** below are in no Uberon product at all: they carry no Uberon or CL cross-reference, and their terms MUST be validated against the root in the *Validation root* column.
+Most metazoan clade-specific ontologies are merged into `collected-metazoan`, the single Uberon product used for validation. Uberon builds it from Uberon and CL plus `collected-vertebrate` (which includes `EHDAA2`, `EMAPA`, `MA`, the Allen brain atlases, `HsapDv`, `MmusDv`, `ZFA` and `XAO`), `collected-drosophila` (`FBbt`, `FBdv`), `collected-worm` (`WBbt`, `WBls`), Uberon's species-specific life-stage ontologies (e.g. `RnorDv`, `GgalDv`, `SscrDv`, `BtauDv`), `CEPH`, `CTENO` and `PORO`. Ontologies marked **standalone** below, including `ZFS:`, are in no Uberon product at all: their terms MUST be validated against the root in the *Validation root* column, with descendants computed in the ontology itself.
 
-Terms from a clade-specific ontology MUST NOT be used for an organism outside the clade that ontology covers. For an organism in a clade not listed below, a taxon-neutral term MUST be used, and an addition to this table MAY be requested from the schema maintainers.
+Terms from a clade-specific ontology MUST NOT be used for an organism outside the clade that ontology covers. For each field, the allowed prefixes are those of the taxon-neutral core rows and of the rows of the organism's clade that list this field; other ontologies merged into `collected-metazoan` (e.g. `GO:`, `NCBITaxon:`, `COB:`, the Allen brain atlases, `EMAPA:`, `MA:`, `EHDAA2:`) MUST NOT be used for tissue, cell type or development stage. Each row applies to the taxon in the `organism_ontology_term_id` column and to its descendants, unless a field definition restricts a rule to the taxon itself (e.g. `self_reported_ethnicity_ontology_term_id` for `NCBITaxon:9606`). For an organism in a clade not listed below, a taxon-neutral term MUST be used, and an addition to this table MAY be requested from the schema maintainers.
 
 | Scope | Clade / organism | `organism_ontology_term_id` | Prefix | Applies to | Validation root | In Uberon metazoan product |
 |:--|:--|:--|:--|:--|:--|:--|
-| Taxon-neutral core | *any* | — | `UBERON:` | `tissue_ontology_term_id`, `development_stage_ontology_term_id` | `UBERON:0001062`, `UBERON:0000105` | core |
-| Taxon-neutral core | *any* | — | `CL:` | `cell_type_ontology_term_id` | `CL:0000000` | core |
-| Taxon-neutral core | *any* | — | `MONDO:`, `PATO:` | `disease_ontology_term_id`, `sex_ontology_term_id` | `MONDO:0000001`, `MONDO:0021178`, `PATO:0000461` (disease); see field (sex) | n/a |
-| Taxon-neutral core | *any* | — | `EFO:`, `CHEBI:`, `uniprot:` | `experimental_condition_ontology_term_id` | see field | n/a |
-| Metazoa | *Homo sapiens* | `NCBITaxon:9606` | `HsapDv:` | development stage | `UBERON:0000105` | via `collected-lifestages` |
-| Metazoa | *Mus musculus* | `NCBITaxon:10090` |  `MmusDv:` | development stage | `UBERON:0000105` | yes |
+| Taxon-neutral core | Metazoa | `NCBITaxon:33208` | `UBERON:` | `tissue_ontology_term_id`, `development_stage_ontology_term_id` | `UBERON:0001062`, `UBERON:0000105` | core |
+| Taxon-neutral core | Metazoa | `NCBITaxon:33208` | `CL:` | `cell_type_ontology_term_id` | `CL:0000000` | core |
+| Taxon-neutral core | Metazoa | `NCBITaxon:33208` | `MONDO:` | `disease_ontology_term_id` | `MONDO:0000001`, `MONDO:0021178` | n/a |
+| Taxon-neutral core | *any* | — | `PATO:` | `disease_ontology_term_id`, `sex_ontology_term_id` | `PATO:0000461` (disease); see field (sex) | n/a |
+| Taxon-neutral core | *any* | — | `EFO:` | `assay_ontology_term_id`, `experimental_condition_ontology_term_id`; suggested for `strain_or_genetic_background_term_id` | `EFO:0002772`, `EFO:0010183`, `EFO:0920105` (assay); see field (experimental condition) | n/a |
+| Taxon-neutral core | *any* | — | `CHEBI:` | `experimental_condition_ontology_term_id` | `CHEBI:24431` (see field) | n/a |
+| Taxon-neutral core | *any* | — | `uniprot:`, `anti-uniprot:` (UniProt) | `experimental_condition_ontology_term_id` (protein perturbations) | a UniProtKB accession (see field) | n/a |
+| Taxon-neutral core | *any* | — | `CVCL_` (Cellosaurus) | `tissue_ontology_term_id` when `tissue_type` is `"cell line"` | any Cellosaurus accession | n/a |
+| Taxon-neutral core | *any* | — | `NCBITaxon:` | `organism_ontology_term_id`, `feature_reference` | `NCBITaxon:33208` or `NCBITaxon:33090`, or a descendant (organism); see field (`feature_reference`) | n/a |
+| Metazoa | *Homo sapiens* | `NCBITaxon:9606` | `HsapDv:` | development stage | `HsapDv:0000000` | yes |
+| Metazoa | *Homo sapiens* | `NCBITaxon:9606` | `HANCESTRO:`, `AfPO:` | `self_reported_ethnicity_ontology_term_id` (human only) | `HANCESTRO:0601`, `HANCESTRO:0602` | n/a |
+| Metazoa | *Mus musculus* | `NCBITaxon:10090` |  `MmusDv:` | development stage | `MmusDv:0000000` | yes |
 | Metazoa | *Danio rerio* | `NCBITaxon:7955` | `ZFA:` | tissue, cell type | `UBERON:0001062`, `CL:0000000` | yes |
-| Metazoa | *Danio rerio* | `NCBITaxon:7955` | `ZFS:` | development stage | `UBERON:0000105` | via `collected-lifestages` |
+| Metazoa | *Danio rerio* | `NCBITaxon:7955` | `ZFS:` | development stage | `ZFS:0100000` (excluding `ZFS:0000000`) | **standalone** |
 | Metazoa | *Xenopus* | `NCBITaxon:8353` | `XAO:` | tissue, cell type, development stage | `UBERON:0001062`, `CL:0000000`, `UBERON:0000105` | yes |
-| Metazoa | *Diptera* (true flies) | `NCBITaxon:7147` | `FBbt:`, `FBdv:` | tissue, cell type, development stage | `UBERON:0001062`, `CL:0000000`, `UBERON:0000105` | yes |
-| Metazoa | *Caenorhabditis elegans* | `NCBITaxon:6239` | `WBbt:`, `WBls:` | tissue, cell type, life stage | `UBERON:0001062`, `CL:0000000`, `UBERON:0000105` | yes |
-| Metazoa | *Cephalopoda* | `NCBITaxon:6605` | `CEPH:` | tissue, cell type | `UBERON:0001062`, `CL:0000000` | yes |
+| Metazoa | *Diptera* (true flies) | `NCBITaxon:7147` | `FBbt:` | tissue, cell type | `UBERON:0001062`, `CL:0000000` | yes |
+| Metazoa | *Diptera* (true flies) | `NCBITaxon:7147` | `FBdv:` | development stage | `FBdv:00007014`, `FBdv:00005259` (excluding `FBdv:00007012`) | yes |
+| Metazoa | *Caenorhabditis elegans* | `NCBITaxon:6239` | `WBbt:` | tissue, cell type | `UBERON:0001062`, `CL:0000000` | yes |
+| Metazoa | *Caenorhabditis elegans* | `NCBITaxon:6239` | `WBls:` | life stage | `WBls:0000669` (the term itself), `WBls:0000803`, `WBls:0000804` | yes |
+| Metazoa | *Cephalopoda* | `NCBITaxon:6605` | `CEPH:` | tissue, cell type, development stage | `UBERON:0001062`, `CL:0000000`, `UBERON:0000105` | yes |
 | Metazoa | *Ctenophora* (comb jellies) | `NCBITaxon:10197` | `CTENO:` | tissue, cell type, development stage | `UBERON:0001062`, `CL:0000000`, `UBERON:0000105` | yes |
-| Metazoa | *Porifera* (sponges) | `NCBITaxon:6040` | `PORO:` | tissue, cell type | `UBERON:0001062`, `CL:0000000` | yes |
+| Metazoa | *Porifera* (sponges) | `NCBITaxon:6040` | `PORO:` | tissue, cell type, development stage | `UBERON:0001062`, `CL:0000000`, `UBERON:0000105` | yes |
+| Metazoa | *Anolis carolinensis* | `NCBITaxon:28377` | `AcarDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Bos taurus* | `NCBITaxon:9913` | `BtauDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Canis lupus familiaris* | `NCBITaxon:9615` | `CfamDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Capra hircus* | `NCBITaxon:9925` | `ChirDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Cavia porcellus* | `NCBITaxon:10141` | `CporDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Drosophila pseudoobscura* | `NCBITaxon:7237` | `DpseDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Drosophila simulans* | `NCBITaxon:7240` | `DsimDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Equus caballus* | `NCBITaxon:9796` | `EcabDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Felis catus* | `NCBITaxon:9685` | `FcatDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Gallus gallus* | `NCBITaxon:9031` | `GgalDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Gorilla gorilla* | `NCBITaxon:9593` | `GgorDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Monodelphis domestica* | `NCBITaxon:13616` | `MdomDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Macaca mulatta* | `NCBITaxon:9544` | `MmulDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Ornithorhynchus anatinus* | `NCBITaxon:9258` | `OanaDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Ovis aries* | `NCBITaxon:9940` | `OariDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Oryctolagus cuniculus* | `NCBITaxon:9986` | `OcunDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Pan paniscus* | `NCBITaxon:9597` | `PpanDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Pan troglodytes* | `NCBITaxon:9598` | `PtroDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Rattus norvegicus* | `NCBITaxon:10116` | `RnorDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Sus scrofa* | `NCBITaxon:9823` | `SscrDv:` | development stage | `UBERON:0000105` | yes |
+| Metazoa | *Salmo salar* | `NCBITaxon:8030` | `SsalDv:` | development stage | `UBERON:0000105` | yes |
 | Metazoa | *Hymenoptera* | `NCBITaxon:7399` | `HAO:` | tissue | `HAO:0000000` | **standalone** (rooted in CARO) |
 | Viridiplantae | *Viridiplantae* | `NCBITaxon:33090` | `PO:` | tissue, cell type, development stage | `PO:0025131`, `PO:0009002`, `PO:0009012` | **standalone** |
 | Viridiplantae | *Viridiplantae* | `NCBITaxon:33090` | `TO:` | plant trait (author-defined `obs` column, not validated) | `TO:0000387` | **standalone** |
-| Viridiplantae | *Viridiplantae* | `NCBITaxon:33090` | `PECO:` | experimental condition | `PECO:0007359` | **standalone** |
+| Viridiplantae | *Viridiplantae* | `NCBITaxon:33090` | `PECO:` | experimental condition | `PECO:0001001` | **standalone** |
 | Viridiplantae | *Viridiplantae* | `NCBITaxon:33090` | `PSO:` | disease | `PSO:0000001` | **standalone** |
 
-**Diptera.** `FBbt:` and `FBdv:` are developed by FlyBase for *Drosophila melanogaster* (`NCBITaxon:7227`), but MAY be used for any descendant of `NCBITaxon:7147` for *Diptera* (e.g. *Aedes aegypti*, *Anopheles gambiae*). For these species they act as a proxy, given how well dipteran anatomy and developmental stages are conserved. For a dipteran other than *Drosophila*, a `FBbt:` or `FBdv:` term SHOULD only be used if the structure, cell type or stage it describes exists in the species under study. Otherwise, the closest taxon-neutral `UBERON:` or `CL:` term SHOULD be used.
+A taxon-specific development stage root (`HsapDv:`, `MmusDv:`, `ZFS:`, `FBdv:`, `WBls:`) is an alternative to `UBERON:0000105`, not a replacement: see [`development_stage_ontology_term_id`](#development_stage_ontology_term_id).
+
+**Diptera.** `FBbt:` and `FBdv:` are developed by FlyBase for *Drosophila melanogaster* (`NCBITaxon:7227`), but MAY be used for `NCBITaxon:7147` for *Diptera* or any of its descendants (e.g. *Aedes aegypti*, *Anopheles gambiae*). For these species they act as a proxy, given how well dipteran anatomy and developmental stages are conserved. For a dipteran other than *Drosophila*, a `FBbt:` or `FBdv:` term SHOULD only be used if the structure, cell type or stage it describes exists in the species under study. Otherwise, the closest taxon-neutral `UBERON:` or `CL:` term SHOULD be used.
 
