@@ -13,16 +13,16 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 ## Schema split
 
 The scFAIR schema is split into multiple parts, to differentiate the metadata specific to certain modalities:
-- The **core** schema ['schema.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) is the main schema for all types of single-cell data (scRNA-seq, scATAC-seq, multiome, perturbation, spatial, ...). It describes the core metadata shared by all modalities.
-- The **analysis_json** schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_analysis_json.md) describes the analysis pipeline, including software and versioning (cellranger, seurat, scanpy, ...), methods and parameters (umap, louvain, ...), and Docker/conda environments.
-- The **spatial** schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md) describes the additional metadata that are specific to spatial datasets (Visium, bead-based, imaging-based, ...), including the AnnData-Zarr format and cell segmentation.
-- This **perturb** schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md) describes the additional metadata that are specific to perturbation datasets (CRISPR screens, perturb-seq, ...).
-- The **atac** schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md) describes the additional and modified metadata that are specific to scATAC-seq datasets, including the REQUIRED fragments file.
-- The **multiome** schema ['schema_multiome.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md) describes how paired RNA + ATAC datasets are stored in the `.h5mu` (MuData) format.
+- The **core** schema ['schema.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md) is the main schema for all types of single-cell data (scRNA-seq, scATAC-seq, multiome, perturbation, spatial, ...). It describes the core metadata shared by all modalities.
+- The **analysis_json** schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_analysis_json.md) describes the analysis pipeline, including software and versioning (cellranger, seurat, scanpy, ...), methods and parameters (umap, louvain, ...), and Docker/conda environments.
+- The **spatial** schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_spatial.md) describes the additional metadata that are specific to spatial datasets (Visium, bead-based, imaging-based, ...), including the AnnData-Zarr format and cell segmentation.
+- This **perturb** schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_perturb.md) describes the additional metadata that are specific to perturbation datasets (CRISPR screens, perturb-seq, ...).
+- The **atac** schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_atac.md) describes the additional and modified metadata that are specific to scATAC-seq datasets, including the REQUIRED fragments file.
+- The **multiome** schema ['schema_multiome.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_multiome.md) describes how paired RNA + ATAC datasets are stored in the `.h5mu` (MuData) format.
 
 ## Scope
 
-This schema applies to datasets in which any observation received a CRISPR perturbation with a Cas9-type guide (a protospacer followed by a 3' protospacer adjacent motif). Other genetic perturbations (Cas12a guides, RNAi, ORF overexpression) are not yet supported: a dataset with only such perturbations is out of the scope of this schema and MUST NOT use its fields, and its `perturbation_types` does not include `"genetic"`, which the core schema adds only through [`obs['genetic_perturbation_id']`](#genetic_perturbation_id). Unless stated otherwise below, all the requirements of the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) apply.
+This schema applies to datasets in which any observation received a CRISPR perturbation with a Cas9-type guide (a protospacer followed by a 3' protospacer adjacent motif). Other genetic perturbations (Cas12a guides, RNAi, ORF overexpression) are not yet supported: a dataset with only such perturbations is out of the scope of this schema and MUST NOT use its fields, and its `perturbation_types` does not include `"genetic"`, which the core schema adds only through [`obs['genetic_perturbation_id']`](#genetic_perturbation_id). Unless stated otherwise below, all the requirements of the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md) apply.
 
 For datasets with a Cas9-type CRISPR perturbation, [`obs['genetic_perturbation_id']`](#genetic_perturbation_id) and [`uns['genetic_perturbations']`](#genetic_perturbations) are both REQUIRED. For other datasets, they MUST NOT be present.
 
@@ -30,7 +30,7 @@ For datasets with a Cas9-type CRISPR perturbation, [`obs['genetic_perturbation_i
 
 `obs` is a [`pandas.DataFrame`](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html).
 
-**In addition** to the metadata described in the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#obs-cell-metadata), curators MUST annotate the following columns in the `obs` dataframe:
+**In addition** to the metadata described in the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#obs-cell-metadata), curators MUST annotate the following columns in the `obs` dataframe:
 
 ### genetic_perturbation_id
 
@@ -50,7 +50,7 @@ For datasets with a Cas9-type CRISPR perturbation, [`obs['genetic_perturbation_i
     <tr>
       <th>Value</th>
         <td>
-         The corresponding <code>organism_ontology_term_id</code> MAY be any organism allowed by the core <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#organism_ontology_term_id"><code>organism_ontology_term_id</code></a> (Metazoa or Viridiplantae).<br><br>
+         The corresponding <code>organism_ontology_term_id</code> MAY be any organism allowed by the core <a href="https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#organism_ontology_term_id"><code>organism_ontology_term_id</code></a> (Metazoa or Viridiplantae).<br><br>
          The value MUST be either <code>"na"</code> or one or more genetic perturbation identifiers in ascending lexical order separated by the delimiter <code>" || "</code> with no duplication of identifiers. Each identifier MUST match a <code>uns['genetic_perturbations'][<i>id</i>]</code>. If the corresponding value of <code>genetic_perturbation_strategy</code> is <code>"control"</code>, then the value of the role in <code>uns['genetic_perturbations'][<i>id</i>]['role']</code> for each matching <code>uns['genetic_perturbations'][<i>id</i>]</code> MUST be <code>"control"</code>.<br><br>At least one observation MUST NOT be <code>"na"</code>.
         </td>
     </tr>
@@ -82,7 +82,7 @@ For datasets with a Cas9-type CRISPR perturbation, [`obs['genetic_perturbation_i
             <li><code>"CRISPR knockout mutant"</code> describes F0 (founder generation) samples and does not include subsequent generations of homozygous mutants.</li>
             <li><code>"CRISPR knockout screen"</code></li>
          </ul>
-         If every perturbation referenced in the corresponding value of <code>obs['genetic_perturbation_id']</code> has the role <code>"control"</code> in <code>uns['genetic_perturbations'][<i>id</i>]['role']</code>, then the value MUST be <code>"control"</code>. The core <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#perturbation_types"><code>perturbation_types</code></a> of such an observation still contains <code>"genetic"</code>.
+         If every perturbation referenced in the corresponding value of <code>obs['genetic_perturbation_id']</code> has the role <code>"control"</code> in <code>uns['genetic_perturbations'][<i>id</i>]['role']</code>, then the value MUST be <code>"control"</code>. The core <a href="https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#perturbation_types"><code>perturbation_types</code></a> of such an observation still contains <code>"genetic"</code>.
         </td>
     </tr>
 </tbody></table>
@@ -92,7 +92,7 @@ For datasets with a Cas9-type CRISPR perturbation, [`obs['genetic_perturbation_i
 
 `uns` is an ordered dictionary with a `str` key. The data stored as a value for a key in `uns` MUST be `True`, `False`, `None`, or its size MUST NOT be zero.
 
-**In addition** to the metadata described in the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#uns-dataset-metadata), curators MUST annotate the following keys and values in `uns`:
+**In addition** to the metadata described in the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#uns-dataset-metadata), curators MUST annotate the following keys and values in `uns`:
 
 ### genetic_perturbations
 
@@ -237,9 +237,9 @@ For datasets with a Cas9-type CRISPR perturbation, [`obs['genetic_perturbation_i
 
 #### Reference genome for derived and intended features
 
-The genomic regions and features below MUST be computed against the Ensembl reference declared in the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) by <code>uns['organism_ontology_term_id']</code>, <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#ensembl_release"><code>uns['ensembl_release']</code></a> and <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#ensembl_assembly"><code>uns['ensembl_assembly']</code></a>:
+The genomic regions and features below MUST be computed against the Ensembl reference declared in the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md) by <code>uns['organism_ontology_term_id']</code>, <a href="https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#ensembl_release"><code>uns['ensembl_release']</code></a> and <a href="https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#ensembl_assembly"><code>uns['ensembl_assembly']</code></a>:
 * the genome FASTA is the Ensembl <code>dna.primary_assembly</code> FASTA if Ensembl provides one for this species, otherwise the <code>dna.toplevel</code> FASTA (e.g. <a href="https://ftp.ensembl.org/pub/release-115/fasta/homo_sapiens/dna/">Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz</a> for <i>Homo sapiens</i>, release 115);
-* the gene annotation is the Ensembl GTF of the same species and release (e.g. <a href="https://ftp.ensembl.org/pub/release-115/gtf/homo_sapiens/">Homo_sapiens.GRCh38.115.gtf.gz</a>), i.e. the same annotation as the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#index-1"><code>var</code> index</a>.
+* the gene annotation is the Ensembl GTF of the same species and release (e.g. <a href="https://ftp.ensembl.org/pub/release-115/gtf/homo_sapiens/">Homo_sapiens.GRCh38.115.gtf.gz</a>), i.e. the same annotation as the <a href="https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#index-1"><code>var</code> index</a>.
 
 For species hosted by <a href="https://ensemblgenomes.org/">Ensembl Genomes</a>, the equivalent files of that division and release apply. For species available only on the new Ensembl platform (<code>uns['ensembl_release']</code> given as a genebuild date <code>"YYYY_MM"</code> and <code>uns['ensembl_assembly']</code> as a GCA/GCF accession), the genome FASTA and gene annotation published there for that assembly accession and genebuild date apply.
 
@@ -260,7 +260,7 @@ For species hosted by <a href="https://ensemblgenomes.org/">Ensembl Genomes</a>,
     </tr>
     <tr>
       <th>Value</th>
-        <td>Each element in the unordered <code>list</code> MUST be a <b>unique</b> genomic region matched by GuideScan2, formatted as <code>"SEQUENCE_ID:START-END(STRAND)"</code> such as <code>"1:12345-12364(+)"</code> (a 20-nucleotide region, matching a 20-nucleotide protospacer).<br/><br/><b>SEQUENCE_ID</b> MUST be a sequence identifier from the <a href="#reference-genome-for-derived-and-intended-features">reference genome FASTA</a>, i.e. an Ensembl sequence name used verbatim, without a <code>"chr"</code> prefix (e.g. <code>"MT"</code> for the mitochondrial genome of <i>Homo sapiens</i>, <code>"mitochondrion_genome"</code> for <i>Drosophila melanogaster</i>), as in the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#chromosome-names-and-lengths">atac schema</a>.<br/><br/><b>START</b> and <b>END</b> MUST be unsigned integers without leading zeros. <b>START</b> MUST be ≥ 1 and <b>END</b> MUST be > <b>START</b>. The <b>START-END</b> coordinates MUST be <i>1-based, fully closed</i> (both <b>START</b> and <b>END</b> are part of the region). See <a href="https://genome-blog.gi.ucsc.edu/blog/2016/12/12/the-ucsc-genome-browser-coordinate-counting-systems/">The UCSC Genome Browser Coordinate Counting Systems</a>. Note that the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#index">index of ATAC features</a> uses <i>0-based, half-open</i> coordinates instead.<br/><br/><b>STRAND</b> MUST be either <code>"(+)"</code> (forward) or <code>"(-)"</code> (reverse).
+        <td>Each element in the unordered <code>list</code> MUST be a <b>unique</b> genomic region matched by GuideScan2, formatted as <code>"SEQUENCE_ID:START-END(STRAND)"</code> such as <code>"1:12345-12364(+)"</code> (a 20-nucleotide region, matching a 20-nucleotide protospacer).<br/><br/><b>SEQUENCE_ID</b> MUST be a sequence identifier from the <a href="#reference-genome-for-derived-and-intended-features">reference genome FASTA</a>, i.e. an Ensembl sequence name used verbatim, without a <code>"chr"</code> prefix (e.g. <code>"MT"</code> for the mitochondrial genome of <i>Homo sapiens</i>, <code>"mitochondrion_genome"</code> for <i>Drosophila melanogaster</i>), as in the <a href="https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_atac.md#chromosome-names-and-lengths">atac schema</a>.<br/><br/><b>START</b> and <b>END</b> MUST be unsigned integers without leading zeros. <b>START</b> MUST be ≥ 1 and <b>END</b> MUST be > <b>START</b>. The <b>START-END</b> coordinates MUST be <i>1-based, fully closed</i> (both <b>START</b> and <b>END</b> are part of the region). See <a href="https://genome-blog.gi.ucsc.edu/blog/2016/12/12/the-ucsc-genome-browser-coordinate-counting-systems/">The UCSC Genome Browser Coordinate Counting Systems</a>. Note that the <a href="https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_atac.md#index">index of ATAC features</a> uses <i>0-based, half-open</i> coordinates instead.<br/><br/><b>STRAND</b> MUST be either <code>"(+)"</code> (forward) or <code>"(-)"</code> (reverse).
         </td>
     </tr>
 </tbody></table>

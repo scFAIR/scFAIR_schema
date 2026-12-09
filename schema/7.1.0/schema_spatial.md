@@ -13,12 +13,12 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 ## Schema split
 
 The scFAIR schema is split into multiple parts, to differentiate the metadata specific to certain modalities:
-- The **core** schema ['schema.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) is the main schema for all types of single-cell data (scRNA-seq, scATAC-seq, multiome, perturbation, spatial, ...). It describes the core metadata shared by all modalities.
-- The **analysis_json** schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_analysis_json.md) describes the analysis pipeline, including software and versioning (cellranger, seurat, scanpy, ...), methods and parameters (umap, louvain, ...), and Docker/conda environments.
-- This **spatial** schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md) describes the additional metadata that are specific to spatial datasets (Visium, bead-based, imaging-based, ...), including the AnnData-Zarr format and cell segmentation.
-- The **perturb** schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md) describes the additional metadata that are specific to perturbation datasets (CRISPR screens, perturb-seq, ...).
-- The **atac** schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md) describes the additional and modified metadata that are specific to scATAC-seq datasets, including the REQUIRED fragments file.
-- The **multiome** schema ['schema_multiome.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md) describes how paired RNA + ATAC datasets are stored in the `.h5mu` (MuData) format.
+- The **core** schema ['schema.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md) is the main schema for all types of single-cell data (scRNA-seq, scATAC-seq, multiome, perturbation, spatial, ...). It describes the core metadata shared by all modalities.
+- The **analysis_json** schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_analysis_json.md) describes the analysis pipeline, including software and versioning (cellranger, seurat, scanpy, ...), methods and parameters (umap, louvain, ...), and Docker/conda environments.
+- This **spatial** schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_spatial.md) describes the additional metadata that are specific to spatial datasets (Visium, bead-based, imaging-based, ...), including the AnnData-Zarr format and cell segmentation.
+- The **perturb** schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_perturb.md) describes the additional metadata that are specific to perturbation datasets (CRISPR screens, perturb-seq, ...).
+- The **atac** schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_atac.md) describes the additional and modified metadata that are specific to scATAC-seq datasets, including the REQUIRED fragments file.
+- The **multiome** schema ['schema_multiome.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_multiome.md) describes how paired RNA + ATAC datasets are stored in the `.h5mu` (MuData) format.
 
 ## Scope
 
@@ -27,11 +27,11 @@ This schema applies to datasets whose `assay_ontology_term_id` is a **spatial as
 - <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920105"><code>"EFO:0920105"</code></a> for <i>spatial molecular profiling assay</i> (e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920126"><code>"EFO:0920126"</code></a> for <i>Xenium</i>)
 - <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0009918"><code>"EFO:0009918"</code></a> for <i>smFISH</i> (e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0008992"><code>"EFO:0008992"</code></a> for <i>MERFISH</i>)
 
-Three roots are needed because EFO does not group all spatial platforms under a single term. Unless stated otherwise below, all the requirements of the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) apply.
+Three roots are needed because EFO does not group all spatial platforms under a single term. Unless stated otherwise below, all the requirements of the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md) apply.
 
 This version covers transcriptomic spatial assays only. Mass-spectrometry and region-of-interest assays, e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920114"><code>"EFO:0920114"</code></a> for <i>MS-spatial</i> and <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920109"><code>"EFO:0920109"</code></a> for <i>GeoMx</i>, are out of scope.
 
-For every spatial assay, the core [`suspension_type`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#suspension_type) MUST be `"na"`.
+For every spatial assay, the core [`suspension_type`](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#suspension_type) MUST be `"na"`.
 
 Spatial assays are divided into three families, which have different requirements:
 
@@ -59,12 +59,12 @@ A [SpatialData](https://spatialdata.scverse.org/) Zarr store is a different cont
 
 ## `X` (Matrix Layers)
 
-The general requirements for matrix layers are described in the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#x-matrix-layers). The following table describes the **assay-specific** requirements. If an entry in the table is empty, the schema does not have any other requirements on data in those layers beyond the ones listed in the core schema.
+The general requirements for matrix layers are described in the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#x-matrix-layers). The following table describes the **assay-specific** requirements. If an entry in the table is empty, the schema does not have any other requirements on data in those layers beyond the ones listed in the core schema.
 
 | Assay | "raw" required? | "raw" location | "normalized" required? | "normalized" location |
 |-|-|-|-|-|
 | Visium spot-based (e.g. V1, CytAssist) | REQUIRED. Values MUST be de-duplicated molecule counts. All non-zero values MUST be positive integers stored as `numpy.float32`.<br><br>If <code>uns['spatial']['is_single']</code> is <code>False</code> then each cell MUST contain at least one non-zero value.<br><br>If <code>uns['spatial']['is_single']</code> is <code>True</code> then the unfiltered feature-barcode matrix (<code>raw_feature_bc_matrix</code>) MUST be used. See <a href="https://www.10xgenomics.com/support/software/space-ranger/analysis/outputs/space-ranger-feature-barcode-matrices">Space Ranger Feature-Barcode Matrices</a>.<br><br>If <code>assay_ontology_term_id</code> is <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0022860"><code>"EFO:0022860"</code></a> for <i>Visium CytAssist Spatial Gene Expression, 11mm</i>, this matrix MUST contain 14336 rows; otherwise, this matrix MUST contain 4992 rows.<br><br>If the <code>obs['in_tissue']</code> value is <code>1</code>, then the cell MUST contain at least one non-zero value and any two cells MUST NOT contain identical values for all their features.<br><br>If any <code>obs['in_tissue']</code> values are <code>0</code>, then at least one cell corresponding to a <code>obs['in_tissue']</code> with a value of <code>0</code> MUST contain a non-zero value. | `AnnData.raw.X` unless no "normalized" is provided, then `AnnData.X` | STRONGLY RECOMMENDED | `AnnData.X` |
-| bead-based (e.g. Slide-seqV2) | REQUIRED. Same requirements as scRNA-seq (UMI) in the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#x-matrix-layers). | `AnnData.raw.X` unless no "normalized" is provided, then `AnnData.X` | STRONGLY RECOMMENDED | `AnnData.X` |
+| bead-based (e.g. Slide-seqV2) | REQUIRED. Same requirements as scRNA-seq (UMI) in the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#x-matrix-layers). | `AnnData.raw.X` unless no "normalized" is provided, then `AnnData.X` | STRONGLY RECOMMENDED | `AnnData.X` |
 | other spatial assays (e.g. Visium HD, Xenium, MERFISH) | REQUIRED. Values MUST be de-duplicated molecule (transcript) counts per observation, where an observation is a segmented cell, a bin or a spot. Each observation MUST contain at least one non-zero value. All non-zero values MUST be positive integers stored as `numpy.float32`. | `AnnData.raw.X` unless no "normalized" is provided, then `AnnData.X` | STRONGLY RECOMMENDED | `AnnData.X` |
 
 For *other spatial assays*, features that are not genes, such as negative control probes, negative control codewords or unassigned/blank codewords of targeted panels, MUST NOT be included in `X`, `raw.X` or `var`. Their counts MAY be summarised per observation in `obs` (e.g. `obs['control_probe_counts']`).
@@ -73,7 +73,7 @@ For *other spatial assays*, features that are not genes, such as negative contro
 
 `obs` is a [`pandas.DataFrame`](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html).
 
-**In addition** to the metadata described in the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#obs-cell-metadata), curators MUST annotate the following columns in the `obs` dataframe:
+**In addition** to the metadata described in the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#obs-cell-metadata), curators MUST annotate the following columns in the `obs` dataframe:
 
 ### array_col
 
@@ -240,7 +240,7 @@ For *other spatial assays*, features that are not genes, such as negative contro
 
 The value for each `str` key MUST be a `numpy.ndarray` of shape `(n_obs, m)`, where `n_obs` is the number of rows in `X` and `m >= 2`.
 
-**In addition** to the metadata described in the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#obsm-embeddings), curators MUST annotate the following key in `obsm`:
+**In addition** to the metadata described in the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#obsm-embeddings), curators MUST annotate the following key in `obsm`:
 
 ### spatial
 
@@ -284,7 +284,7 @@ The value for each `str` key MUST be a `numpy.ndarray` of shape `(n_obs, m)`, wh
 
 `uns` is an ordered dictionary with a `str` key. The data stored as a value for a key in `uns` MUST be `True`, `False`, `None`, or its size MUST NOT be zero.
 
-**In addition** to the metadata described in the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#uns-dataset-metadata), curators MUST annotate the following keys and values in `uns`:
+**In addition** to the metadata described in the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#uns-dataset-metadata), curators MUST annotate the following keys and values in `uns`:
 
 ### spatial
 
@@ -346,7 +346,7 @@ The value for each `str` key MUST be a `numpy.ndarray` of shape `(n_obs, m)`, wh
         <li>if <code>assay_ontology_term_id</code> is one of the <i>other spatial assays</i> and the dataset contains exactly one <i>library_id</i></li>
         </ul>
         Otherwise, this MUST be <code>False</code>.<br/><br/>
-        For <i>other spatial assays</i>, <code>False</code> only means that the dataset contains several libraries; it does not make the data non-primary (see <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#is_primary_data"><code>is_primary_data</code></a>).
+        For <i>other spatial assays</i>, <code>False</code> only means that the dataset contains several libraries; it does not make the data non-primary (see <a href="https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#is_primary_data"><code>is_primary_data</code></a>).
         </td>
     </tr>
 </tbody></table>
@@ -642,7 +642,7 @@ Polygons SHOULD be valid geometries (no self-intersection), as defined by the [O
 
 ### Segmentation metadata
 
-The `metadata` dictionary describes how the segmentation was obtained. The segmentation step SHOULD also be described in [`analysis_pipeline`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#analysis_pipeline).
+The `metadata` dictionary describes how the segmentation was obtained. The segmentation step SHOULD also be described in [`analysis_pipeline`](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#analysis_pipeline).
 
 | Key | Requirement | Type | Value |
 |:--|:--|:--|:--|

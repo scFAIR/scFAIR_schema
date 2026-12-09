@@ -10,7 +10,7 @@ In particular, we split the schema into:
 - **atac**: Extension of the core schema, for scATAC-seq datasets (with the REQUIRED fragments file)
 - **multiome**: Extension of the core schema, for paired RNA + ATAC datasets stored as `.h5mu` (MuData)
 
-Of note, the 7.1.0 schema was forked from the [CZI CELLxGENE schema](https://github.com/chanzuckerberg/single-cell-curation/tree/main/schema) 7.1.0 draft and synchronized with the final 7.1.0 release (see [schema/7.1.0/README.md](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/README.md)).
+Of note, the 7.1.0 schema was forked from the [CZI CELLxGENE schema](https://github.com/chanzuckerberg/single-cell-curation/tree/main/schema) 7.1.0 draft and synchronized with the final 7.1.0 release (see [schema/7.1.0/README.md](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/README.md)).
 
 ## Validator
 We implemented a validator in [ASAP](https://asap-test.epfl.ch/compliance/file-check) where you can submit your dataset for compliance check and correction.

@@ -13,18 +13,18 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 ## Schema split
 
 The scFAIR schema is split into multiple parts, to differentiate the metadata specific to certain modalities:
-- The **core** schema ['schema.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) is the main schema for all types of single-cell data (scRNA-seq, scATAC-seq, multiome, perturbation, spatial, ...). It describes the core metadata shared by all modalities.
-- This **analysis_json** schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_analysis_json.md) describes the analysis pipeline, including software and versioning (cellranger, seurat, scanpy, ...), methods and parameters (umap, louvain, ...), and Docker/conda environments.
-- The **spatial** schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md) describes the additional metadata that are specific to spatial datasets (Visium, bead-based, imaging-based, ...), including the AnnData-Zarr format and cell segmentation.
-- The **perturb** schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md) describes the additional metadata that are specific to perturbation datasets (CRISPR screens, perturb-seq, ...).
-- The **atac** schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md) describes the additional and modified metadata that are specific to scATAC-seq datasets, including the REQUIRED fragments file.
-- The **multiome** schema ['schema_multiome.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md) describes how paired RNA + ATAC datasets are stored in the `.h5mu` (MuData) format.
+- The **core** schema ['schema.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md) is the main schema for all types of single-cell data (scRNA-seq, scATAC-seq, multiome, perturbation, spatial, ...). It describes the core metadata shared by all modalities.
+- This **analysis_json** schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_analysis_json.md) describes the analysis pipeline, including software and versioning (cellranger, seurat, scanpy, ...), methods and parameters (umap, louvain, ...), and Docker/conda environments.
+- The **spatial** schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_spatial.md) describes the additional metadata that are specific to spatial datasets (Visium, bead-based, imaging-based, ...), including the AnnData-Zarr format and cell segmentation.
+- The **perturb** schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_perturb.md) describes the additional metadata that are specific to perturbation datasets (CRISPR screens, perturb-seq, ...).
+- The **atac** schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_atac.md) describes the additional and modified metadata that are specific to scATAC-seq datasets, including the REQUIRED fragments file.
+- The **multiome** schema ['schema_multiome.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_multiome.md) describes how paired RNA + ATAC datasets are stored in the `.h5mu` (MuData) format.
 
 ## Overview
 
 This schema describes the analysis pipeline applied to a single-cell dataset. It describes, in execution order, all the tools, parameters, and versions that were used to generate the results. For each step, a Docker image or a conda environment can be referenced to maximize reproducibility.
 
-This JSON is stored as a UTF-8-encoded string in `uns["analysis_pipeline"]` of the h5ad file, as described in the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#analysis_pipeline).
+This JSON is stored as a UTF-8-encoded string in `uns["analysis_pipeline"]` of the h5ad file, as described in the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#analysis_pipeline).
 
 This document is organized by:
 
@@ -331,7 +331,7 @@ The top-level JSON object MUST be an `object` containing the following fields:
       <code>"Peak Calling"</code> — Calling chromatin accessibility peaks from scATAC-seq fragment data (e.g. MACS2, ArchR, Signac).<br/>
       <code>"Motif Analysis"</code> — Analysing transcription factor motif enrichment within accessibility peaks (e.g. chromVAR, HOMER, ArchR).<br/><br/>
       <strong>Spatial transcriptomics</strong><br/>
-      <code>"Cell Segmentation"</code> — Delineating cell, nucleus or other compartment boundaries in spatial images and/or assigning transcripts to cells (e.g. Cellpose, Baysor, StarDist, Xenium Onboard Analysis). The resulting polygons MAY be stored as described in the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#cell-segmentation">spatial schema</a>.<br/>
+      <code>"Cell Segmentation"</code> — Delineating cell, nucleus or other compartment boundaries in spatial images and/or assigning transcripts to cells (e.g. Cellpose, Baysor, StarDist, Xenium Onboard Analysis). The resulting polygons MAY be stored as described in the <a href="https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_spatial.md#cell-segmentation">spatial schema</a>.<br/>
       <code>"Spatially Variable Genes"</code> — Identifying genes whose expression is spatially structured (e.g. SpatialDE, SPARK, Moran's I).<br/>
       <code>"Spatial Neighborhood Analysis"</code> — Analysing cellular co-localization and spatial interaction patterns (e.g. Squidpy, SPATA2).<br/>
       <code>"Spatial Domain Detection"</code> — Identifying spatially coherent tissue regions or domains (e.g. BayesSpace, STAGATE, GraphST).<br/>

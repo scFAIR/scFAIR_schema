@@ -13,20 +13,20 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 ## Schema split
 
 The scFAIR schema is split into multiple parts, to differentiate the metadata specific to certain modalities:
-- The **core** schema ['schema.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) is the main schema for all types of single-cell data (scRNA-seq, scATAC-seq, multiome, perturbation, spatial, ...). It describes the core metadata shared by all modalities.
-- The **analysis_json** schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_analysis_json.md) describes the analysis pipeline, including software and versioning (cellranger, seurat, scanpy, ...), methods and parameters (umap, louvain, ...), and Docker/conda environments.
-- The **spatial** schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md) describes the additional metadata that are specific to spatial datasets (Visium, bead-based, imaging-based, ...), including the AnnData-Zarr format and cell segmentation.
-- The **perturb** schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md) describes the additional metadata that are specific to perturbation datasets (CRISPR screens, perturb-seq, ...).
-- The **atac** schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md) describes the additional and modified metadata that are specific to scATAC-seq datasets, including the REQUIRED fragments file.
-- This **multiome** schema ['schema_multiome.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md) describes how paired RNA + ATAC datasets are stored in the `.h5mu` (MuData) format.
+- The **core** schema ['schema.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md) is the main schema for all types of single-cell data (scRNA-seq, scATAC-seq, multiome, perturbation, spatial, ...). It describes the core metadata shared by all modalities.
+- The **analysis_json** schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_analysis_json.md) describes the analysis pipeline, including software and versioning (cellranger, seurat, scanpy, ...), methods and parameters (umap, louvain, ...), and Docker/conda environments.
+- The **spatial** schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_spatial.md) describes the additional metadata that are specific to spatial datasets (Visium, bead-based, imaging-based, ...), including the AnnData-Zarr format and cell segmentation.
+- The **perturb** schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_perturb.md) describes the additional metadata that are specific to perturbation datasets (CRISPR screens, perturb-seq, ...).
+- The **atac** schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_atac.md) describes the additional and modified metadata that are specific to scATAC-seq datasets, including the REQUIRED fragments file.
+- This **multiome** schema ['schema_multiome.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_multiome.md) describes how paired RNA + ATAC datasets are stored in the `.h5mu` (MuData) format.
 
 ## Scope
 
-This schema applies to datasets whose `assay_ontology_term_id` values are all *paired assays* as defined in the [atac schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#scope-and-file-formats), i.e. descendants of both <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010891"><code>"EFO:0010891"</code></a> for <i>scATAC-seq</i> and <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0008913"><code>"EFO:0008913"</code></a> for <i>single-cell RNA sequencing</i> (e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0030059"><code>"EFO:0030059"</code></a> for <i>10x multiome</i>), and that are stored in the `.h5mu` format. This is the STRONGLY RECOMMENDED format for paired RNA + ATAC data. Such data MAY instead be stored as a CZI CELLxGENE-compatible `.h5ad` containing the gene expression only, as described in the [atac schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#scope-and-file-formats).
+This schema applies to datasets whose `assay_ontology_term_id` values are all *paired assays* as defined in the [atac schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_atac.md#scope-and-file-formats), i.e. descendants of both <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0010891"><code>"EFO:0010891"</code></a> for <i>scATAC-seq</i> and <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0008913"><code>"EFO:0008913"</code></a> for <i>single-cell RNA sequencing</i> (e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0030059"><code>"EFO:0030059"</code></a> for <i>10x multiome</i>), and that are stored in the `.h5mu` format. This is the STRONGLY RECOMMENDED format for paired RNA + ATAC data. Such data MAY instead be stored as a CZI CELLxGENE-compatible `.h5ad` containing the gene expression only, as described in the [atac schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_atac.md#scope-and-file-formats).
 
 In this version, only the RNA + ATAC combination is supported. Other multimodal combinations (e.g. RNA + surface protein for CITE-seq) are not yet covered.
 
-A [fragments file](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#scatac-seq-asset-fragments-file) MUST be submitted together with the `.h5mu` file.
+A [fragments file](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_atac.md#scatac-seq-asset-fragments-file) MUST be submitted together with the `.h5mu` file.
 
 ## File format
 
@@ -48,39 +48,39 @@ dataset.h5mu
 
 | Core schema element | Location in the `.h5mu` file | Rules |
 |:--|:--|:--|
-| [`obs`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#obs-cell-metadata) (cell metadata) | global `obs` | Core `obs` rules, see [Observations](#observations-obs). |
-| [`uns`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#uns-dataset-metadata) (dataset metadata) | global `uns` | Core `uns` rules, see [Dataset metadata](#dataset-metadata-uns). |
-| [`obsm`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#obsm-embeddings) (embeddings) | global `obsm` and/or `mod[...].obsm` | See [Embeddings](#embeddings-obsm). |
-| [`X`, `raw`, `layers`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#x-matrix-layers) | `mod['rna']` and `mod['atac']` | See [Modality `rna`](#modality-rna) and [Modality `atac`](#modality-atac). |
-| [`var`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#var-and-rawvar-gene-metadata) (feature metadata) | `mod['rna'].var` and `mod['atac'].var` | The global `var` is generated by MuData from the modalities and has no additional requirements. |
+| [`obs`](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#obs-cell-metadata) (cell metadata) | global `obs` | Core `obs` rules, see [Observations](#observations-obs). |
+| [`uns`](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#uns-dataset-metadata) (dataset metadata) | global `uns` | Core `uns` rules, see [Dataset metadata](#dataset-metadata-uns). |
+| [`obsm`](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#obsm-embeddings) (embeddings) | global `obsm` and/or `mod[...].obsm` | See [Embeddings](#embeddings-obsm). |
+| [`X`, `raw`, `layers`](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#x-matrix-layers) | `mod['rna']` and `mod['atac']` | See [Modality `rna`](#modality-rna) and [Modality `atac`](#modality-atac). |
+| [`var`](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#var-and-rawvar-gene-metadata) (feature metadata) | `mod['rna'].var` and `mod['atac'].var` | The global `var` is generated by MuData from the modalities and has no additional requirements. |
 
 ## Observations (`obs`)
 
-The global `obs` index MUST follow the core [`obs` index](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#index) rules. The `obs` index of `mod['rna']` and of `mod['atac']` MUST be identical to the global `obs` index (same values, in the same order): every observation is measured in both modalities.
+The global `obs` index MUST follow the core [`obs` index](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#index) rules. The `obs` index of `mod['rna']` and of `mod['atac']` MUST be identical to the global `obs` index (same values, in the same order): every observation is measured in both modalities.
 
-The global `obs` MUST contain all the columns required by the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#obs-cell-metadata), with the same rules (e.g. `assay_ontology_term_id`, `tissue_ontology_term_id`, `cell_type_ontology_term_id`, `donor_id`, ...). These columns MUST NOT be present in `mod['rna'].obs` or `mod['atac'].obs`, to avoid conflicting copies.
+The global `obs` MUST contain all the columns required by the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#obs-cell-metadata), with the same rules (e.g. `assay_ontology_term_id`, `tissue_ontology_term_id`, `cell_type_ontology_term_id`, `donor_id`, ...). These columns MUST NOT be present in `mod['rna'].obs` or `mod['atac'].obs`, to avoid conflicting copies.
 
 `mod['rna'].obs` and `mod['atac'].obs` MAY contain modality-specific columns (e.g. QC metrics such as `n_genes` or `tss_enrichment`). MuData copies them to the global `obs` with a modality prefix (e.g. `"rna:n_genes"`); such prefixed columns MAY be present in the global `obs`.
 
 ## Dataset metadata (`uns`)
 
-The global `uns` MUST contain all the keys required by the [core schema](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#uns-dataset-metadata), with the same rules (e.g. `title`, `organism_ontology_term_id`, `ensembl_release`, `ensembl_assembly`, `schema_reference`, `schema_version`, ...). Every key defined in the core `uns`, whether required or optional (e.g. `default_embedding`, `{column}_colors`, `citation`, `batch_condition`, `analysis_pipeline`), MUST be stored in the global `uns` when present, and MUST NOT be present in `mod['rna'].uns` or `mod['atac'].uns`. The only exception is [`X_approximate_distribution`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#x_approximate_distribution), which describes the `X` matrix of one modality: it MUST be stored in `mod['rna'].uns` and/or `mod['atac'].uns`, for the modality whose `X` it describes, and MUST NOT be present in the global `uns`.
+The global `uns` MUST contain all the keys required by the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#uns-dataset-metadata), with the same rules (e.g. `title`, `organism_ontology_term_id`, `ensembl_release`, `ensembl_assembly`, `schema_reference`, `schema_version`, ...). Every key defined in the core `uns`, whether required or optional (e.g. `default_embedding`, `{column}_colors`, `citation`, `batch_condition`, `analysis_pipeline`), MUST be stored in the global `uns` when present, and MUST NOT be present in `mod['rna'].uns` or `mod['atac'].uns`. The only exception is [`X_approximate_distribution`](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#x_approximate_distribution), which describes the `X` matrix of one modality: it MUST be stored in `mod['rna'].uns` and/or `mod['atac'].uns`, for the modality whose `X` it describes, and MUST NOT be present in the global `uns`.
 
 `mod['rna'].uns` and `mod['atac'].uns` MAY contain modality-specific analysis results (e.g. `rank_genes_groups`).
 
 ## Embeddings (`obsm`)
 
-The core [`obsm`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#obsm-embeddings) rules apply to the global `obsm`, which holds embeddings computed from both modalities (e.g. `X_wnn_umap`, `X_mofa_umap`). Embeddings computed from a single modality (e.g. `X_umap` of the RNA, `X_lsi` of the ATAC) MAY be stored in the global `obsm` or in the `obsm` of that modality, and follow the same rules. The embedding referenced by [`default_embedding`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#default_embedding), if present, MUST be in the global `obsm`.
+The core [`obsm`](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#obsm-embeddings) rules apply to the global `obsm`, which holds embeddings computed from both modalities (e.g. `X_wnn_umap`, `X_mofa_umap`). Embeddings computed from a single modality (e.g. `X_umap` of the RNA, `X_lsi` of the ATAC) MAY be stored in the global `obsm` or in the `obsm` of that modality, and follow the same rules. The embedding referenced by [`default_embedding`](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#default_embedding), if present, MUST be in the global `obsm`.
 
 ## Modality `rna`
 
-`mod['rna']` holds the gene expression. Its `X`, `raw` and `layers` MUST follow the core [matrix layers](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#x-matrix-layers) rules for scRNA-seq (UMI). Its `var` and `raw.var` MUST follow the core [`var` and `raw.var`](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md#var-and-rawvar-gene-metadata) rules (Ensembl gene identifiers).
+`mod['rna']` holds the gene expression. Its `X`, `raw` and `layers` MUST follow the core [matrix layers](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#x-matrix-layers) rules for scRNA-seq (UMI). Its `var` and `raw.var` MUST follow the core [`var` and `raw.var`](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#var-and-rawvar-gene-metadata) rules (Ensembl gene identifiers).
 
 ## Modality `atac`
 
-`mod['atac']` holds the chromatin accessibility. Its `X`, `raw` and `layers` MUST follow the rules of the *unpaired assay* row of the [atac `X` table](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#x-matrix-layers) (peak or tile counts). Its `var` and `raw.var` MUST follow the [atac `var` rules](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#var-for-atac-features).
+`mod['atac']` holds the chromatin accessibility. Its `X`, `raw` and `layers` MUST follow the rules of the *unpaired assay* row of the [atac `X` table](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_atac.md#x-matrix-layers) (peak or tile counts). Its `var` and `raw.var` MUST follow the [atac `var` rules](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_atac.md#var-for-atac-features).
 
-The fourth column of the [fragments file](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md#fourth-column) MUST match the global `obs` index.
+The fourth column of the [fragments file](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_atac.md#fourth-column) MUST match the global `obs` index.
 
 ## Reading and writing
 
