@@ -1388,7 +1388,7 @@ This column is REQUIRED in the `var` dataframe and if present, in the `raw.var` 
     <tr>
       <th>Value</th>
         <td>
-          This MUST be the reference organism for the corresponding feature. For example, if the feature comes from the <i>Caenorhabditis elegans</i> assembly then the value MUST be <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A6239"><code>"NCBITaxon:6293"</code></a>.<br /><br />
+          This MUST be the reference organism for the corresponding feature. For example, if the feature comes from the <i>Caenorhabditis elegans</i> assembly then the value MUST be <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A6239"><code>"NCBITaxon:6239"</code></a>.<br /><br />
           Special case when the feature comes from <i>SARS-CoV-2</i>, then the value MUST be <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A2697049"><code>"NCBITaxon:2697049"</code></a><br /><br />
           Similarly, if the feature is an <i>ERCC Spike-Ins</i>, then the value MUST be <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A32630"><code>"NCBITaxon:32630"</code></a>
         </td>
