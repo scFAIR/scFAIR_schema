@@ -1,25 +1,24 @@
 # Schema
 
-Contact: <vincent.gardeux@epfl.ch>
+Maintainer: vincent.gardeux@epfl.ch
 
-Document Status: *Drafting*
+Document Status: _Drafting_
 
 Version: 7.1.0+scfair1.0
 
 Current schema: **analysis_json**
 
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED" "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14](https://tools.ietf.org/html/bcp14), [RFC2119](https://www.rfc-editor.org/rfc/rfc2119.txt), and [RFC8174](https://www.rfc-editor.org/rfc/rfc8174.txt) when, and only when, they appear in all capitals, as shown here.
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED" "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14](https://tools.ietf.org/html/bcp14), [RFC2119](https://www.rfc-editor.org/rfc/rfc2119.txt), and [RFC8174](https://www.rfc-editor.org/rfc/rfc8174.txt) when, and only when, they appear in all capitals, as shown here. "STRONGLY RECOMMENDED" is to be interpreted as a stronger form of "RECOMMENDED" (i.e. "SHOULD"): it is not enforced by validation, but deviations require a strong justification.
 
 ## Schema split
 
 The scFAIR schema is split into multiple parts, to differentiate the metadata specific to certain modalities:
-
-- The **core** schema ['schema.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) is the main schema for all types of single-cell data (scRNA-seq, scATAC-seq, perturbation, spatial, ...). It describes the core metadata between all modalities.
-- This **analysis_json** schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_analysis_json.md) describes the analysis pipeline, including software and versioning (cellranger, seurat, scanpy, ...), methods and parameters (umap, louvain, ...), and Docker/conda environments for reproducibility.
-- The **spatial** schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md) describes the additional metadata that are specific to spatial datasets (Visium)
-- The **perturb** schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md) describes the additional metadata that are specific to perturbation datasets (CRISPR screens, perturb-seq, ...)
-- The **atac** schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md) describes the additional and modified metadata that are specific to scATAC datasets (scATAC-seq, multiomics)
-
+- The **core** schema ['schema.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md) is the main schema for all types of single-cell data (scRNA-seq, scATAC-seq, multiome, perturbation, spatial, ...). It describes the core metadata shared by all modalities.
+- This **analysis_json** schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_analysis_json.md) describes the analysis pipeline, including software and versioning (cellranger, seurat, scanpy, ...), methods and parameters (umap, louvain, ...), and Docker/conda environments.
+- The **spatial** schema ['schema_spatial.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md) describes the additional metadata that are specific to spatial datasets (Visium, bead-based, imaging-based, ...), including the AnnData-Zarr format and cell segmentation.
+- The **perturb** schema ['schema_perturb.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_perturb.md) describes the additional metadata that are specific to perturbation datasets (CRISPR screens, perturb-seq, ...).
+- The **atac** schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_atac.md) describes the additional and modified metadata that are specific to scATAC-seq datasets, including the REQUIRED fragments file.
+- The **multiome** schema ['schema_multiome.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md) describes how paired RNA + ATAC datasets are stored in the `.h5mu` (MuData) format.
 
 ## Overview
 
@@ -48,7 +47,7 @@ This document is organized by:
 
 **JSON.** The canonical format adopted by scFAIR for storing all analyses is JSON (RFC 8259). The document MUST be valid JSON, encoded in UTF-8 without BOM. When embedded in an h5ad file, it is stored as a single UTF-8 string in `uns["analysis_pipeline"]`.
 
-**Reproducibility flag.** The `command` field of each step is the primary indicator of whether a step is reproducible. If `command` is `null`, the step is considered **non-reproducible**, and all environment and execution fields (`docker_image_name`, `docker_image_url`, `docker_image_digest`, `conda_env_url`, `conda_env_file`, `parameters`, `inputs`, `outputs`, etc.) MAY also be `null`. If `command` is a non-null string, all environment fields SHOULD be filled to maximize reproducibility.
+**Reproducibility flag.** The `command` field of each step is the primary indicator of whether a step is reproducible. If `command` is `null`, the step is considered **non-reproducible**, and all environment and execution fields (`docker_image_name`, `docker_image_url`, `docker_image_digest`, `conda_env_url`, `conda_env_file`, `parameters`, `inputs`, `outputs`, etc.) MAY also be `null`. If `command` is a non-null string, a Docker image or a conda environment (`conda_env_url` or `conda_env_file`) SHOULD be provided; both MAY be provided.
 
 **Ordering.** The `steps` array is ordered: steps MUST be listed in the chronological order they were applied to the data, from first to last.
 
@@ -124,7 +123,7 @@ The top-level JSON object MUST be an `object` containing the following fields:
     </tr>
     <tr>
       <th>Value</th>
-      <td>The version of the pipeline that was run (if existing). SHOULD follow <a href="https://semver.org/">Semantic Versioning</a>. Should be <code>null</code> if not versioned. Example: <code>"v5"</code>, <code>"1.3.2"</code>. Could be the version of the Seurat/Scanpy package used, the version of the online tool, or the version of the snakemake/nextflow pipeline.</td>
+      <td>The version of the pipeline that was run (if existing). SHOULD follow <a href="https://semver.org/">Semantic Versioning</a>. SHOULD be <code>null</code> if not versioned. Example: <code>"5.0.0"</code>, <code>"1.3.2"</code>. Could be the version of the Seurat/Scanpy package used, the version of the online tool, or the version of the snakemake/nextflow pipeline.</td>
     </tr>
 </tbody></table>
 
@@ -281,7 +280,7 @@ The top-level JSON object MUST be an `object` containing the following fields:
         MUST be one of the following values, or <code>"Other"</code> if no term applies:<br/><br/>
       <strong>Raw data processing</strong><br/>
       <code>"Alignment"</code> — Read alignment / mapping to a reference genome (e.g. STAR, HISAT2, CellRanger).<br/>
-      <code>"Quantification"</code> — Generating a count matrix from aligned reads (e.g. STARsolo, featureCounts, salmon alevin). Should be <code>"Alignment"</code> if bundled with Alignment in all-in-one tools.<br/>
+      <code>"Quantification"</code> — Generating a count matrix from aligned reads (e.g. STARsolo, featureCounts, salmon alevin). SHOULD be <code>"Alignment"</code> if bundled with Alignment in all-in-one tools.<br/>
       <code>"Parsing"</code> — Loading and parsing tool output files (e.g. CellRanger output directory, MTX/H5 files) into an in-memory data structure. Could be important if number formats are changing for example.<br/>
       <code>"Report Generation"</code> — Generating automated QC or analysis reports (e.g. MultiQC, FastQC, CellRanger HTML report).<br/><br/>
       <strong>Quality control and filtering</strong><br/>
@@ -292,7 +291,7 @@ The top-level JSON object MUST be an `object` containing the following fields:
       <code>"Gene Filtering"</code> — Filtering out lowly detected or uninformative genes (e.g. genes expressed in fewer than N cells).<br/><br/>
       <strong>Normalization and imputation</strong><br/>
       <code>"Normalization"</code> — Normalizing raw counts to remove sequencing-depth differences between cells (e.g. CP10K, scran, SCTransform, DESeq2 size factors).<br/>
-      <code>"Scaling"</code> — Scaling and/or centering normalized expression values across genes (e.g. z-score standardization prior to PCA). Should be <code>"Normalization"</code> if bundled with Normalization in all-in-one tools such as SCTransform.<br/>
+      <code>"Scaling"</code> — Scaling and/or centering normalized expression values across genes (e.g. z-score standardization prior to PCA). SHOULD be <code>"Normalization"</code> if bundled with Normalization in all-in-one tools such as SCTransform.<br/>
       <code>"Imputation"</code> — Imputing missing or zero (dropout) expression values to denoise the count matrix (e.g. MAGIC, SAVER, scImpute, DeepImpute).<br/><br/>
       <strong>Cell cycle and feature selection</strong><br/>
       <code>"Cell Cycle Scoring"</code> — Assigning cell cycle phase scores and/or regressing out cell cycle effects (e.g. Seurat CellCycleScoring, scanpy score_genes_cell_cycle).<br/>
@@ -300,7 +299,8 @@ The top-level JSON object MUST be an `object` containing the following fields:
       <strong>Dimensionality reduction and embedding</strong><br/>
       <code>"Dimensionality Reduction"</code> — Reducing the feature space to a lower-dimensional representation (e.g. PCA, LSI, NMF, diffusion maps).<br/>
       <code>"Dimensionality Evaluation"</code> — Determining the number of statistically significant dimensions to retain (e.g. Jackstraw test, elbow plot, scree plot, permutation-based tests).<br/>
-      <code>"Embedding"</code> — Computing a low-dimensional (2D/3D) embedding for visualization (e.g. UMAP, t-SNE, ForceAtlas2, diffusion map layout).<br/><br/>
+      <code>"Embedding"</code> — Computing a low-dimensional (2D/3D) embedding for visualization (e.g. UMAP, t-SNE, ForceAtlas2, diffusion map layout).<br/>
+      <code>"Neighborhood Graph"</code> — Building a k-nearest-neighbor or shared-nearest-neighbor graph of the cells, used by clustering and embedding steps (e.g. scanpy.pp.neighbors, Seurat FindNeighbors).<br/><br/>
       <strong>Clustering and annotation</strong><br/>
       <code>"Clustering"</code> — Unsupervised partitioning of cells into clusters (e.g. Leiden, Louvain, k-means, hierarchical clustering).<br/>
       <code>"Marker Gene Detection"</code> — Identifying genes that are specifically or differentially expressed within each cluster or cell type.<br/>
@@ -331,13 +331,21 @@ The top-level JSON object MUST be an `object` containing the following fields:
       <code>"Peak Calling"</code> — Calling chromatin accessibility peaks from scATAC-seq fragment data (e.g. MACS2, ArchR, Signac).<br/>
       <code>"Motif Analysis"</code> — Analysing transcription factor motif enrichment within accessibility peaks (e.g. chromVAR, HOMER, ArchR).<br/><br/>
       <strong>Spatial transcriptomics</strong><br/>
+      <code>"Cell Segmentation"</code> — Delineating cell, nucleus or other compartment boundaries in spatial images and/or assigning transcripts to cells (e.g. Cellpose, Baysor, StarDist, Xenium Onboard Analysis). The resulting polygons MAY be stored as described in the <a href="https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_spatial.md#cell-segmentation">spatial schema</a>.<br/>
       <code>"Spatially Variable Genes"</code> — Identifying genes whose expression is spatially structured (e.g. SpatialDE, SPARK, Moran's I).<br/>
       <code>"Spatial Neighborhood Analysis"</code> — Analysing cellular co-localization and spatial interaction patterns (e.g. Squidpy, SPATA2).<br/>
       <code>"Spatial Domain Detection"</code> — Identifying spatially coherent tissue regions or domains (e.g. BayesSpace, STAGATE, GraphST).<br/>
       <code>"Spatial Deconvolution"</code> — Deconvolving cell type composition at each spatial spot (e.g. RCTD, SPOTlight, cell2location).<br/><br/>
       <strong>Other methods and plotting</strong><br/>
       <code>"Visualization"</code> — Generating analysis plots or figures not covered by another category (e.g. custom heatmaps, dot plots, violin plots).<br/>
-      <code>"Other"</code> — Any analysis step not covered by the categories above.</td>
+      <code>"Other"</code> — Any analysis step not covered by the categories above.<br/><br/>
+      <strong>Overlapping categories</strong><br/>
+      If several values apply to a step, the most specific one SHOULD be used. In particular:
+      <ul>
+        <li><code>"Spatial Deconvolution"</code> rather than <code>"Deconvolution"</code> for the deconvolution of spatial spots or bins.</li>
+        <li><code>"Batch Correction"</code> rather than <code>"Integration"</code> for a step that removes technical batch effects between samples, experiments or platforms of one modality (e.g. Harmony, ComBat, scVI). <code>"Integration"</code> is used for a step that combines several modalities into a joint representation (e.g. WNN) or maps cells onto a reference dataset.</li>
+        <li><code>"Embedding"</code> rather than <code>"Dimensionality Reduction"</code> for a 2D or 3D layout computed for visualization (e.g. UMAP, t-SNE). <code>"Dimensionality Reduction"</code> is used for a representation that feeds downstream computations (e.g. PCA, LSI), whatever its number of dimensions.</li>
+      </ul></td>
     </tr>
 </tbody></table>
 
@@ -381,7 +389,7 @@ The top-level JSON object MUST be an `object` containing the following fields:
     </tr>
     <tr>
       <th>Value</th>
-      <td>The exact command line or function call used to run this step, including all arguments. If <code>null</code>, the step is considered <strong>non-reproducible</strong> and all environment fields (<code>docker_image_name</code>, <code>docker_image_url</code>, <code>docker_image_digest</code>, <code>conda_env_url</code>, <code>conda_env_file</code>) and data fields (<code>parameters</code>, <code>inputs</code>, <code>outputs</code>) MAY also be <code>null</code>. If not <code>null</code>, all environment fields SHOULD be provided. Example: <code>"java -jar /opt/asap/Parsing.jar --input /data/raw/ --genome hg38 --threads 8"</code>.</td>
+      <td>The exact command line or function call used to run this step, including all arguments. If <code>null</code>, the step is considered <strong>non-reproducible</strong> and all environment fields (<code>docker_image_name</code>, <code>docker_image_url</code>, <code>docker_image_digest</code>, <code>conda_env_url</code>, <code>conda_env_file</code>) and data fields (<code>parameters</code>, <code>inputs</code>, <code>outputs</code>) MAY also be <code>null</code>. If not <code>null</code>, a Docker image or a conda environment (<code>conda_env_url</code> or <code>conda_env_file</code>) SHOULD be provided; both MAY be provided. Example: <code>"java -jar /opt/asap/Parsing.jar --input /data/raw/ --genome hg38 --threads 8"</code>.</td>
     </tr>
 </tbody></table>
 
@@ -450,7 +458,7 @@ The top-level JSON object MUST be an `object` containing the following fields:
 
 ### Step environment
 
-The environment section describes the computational environment in which the step was executed. A Docker container image or a conda environment SHOULD be provided for any reproducible step (i.e. when `command` is not `null`). Both MAY be provided simultaneously.
+The environment section describes the computational environment in which the step was executed. For any reproducible step (i.e. when `command` is not `null`), a Docker image or a conda environment (`conda_env_url` or `conda_env_file`) SHOULD be provided; both MAY be provided.
 
 #### docker_repo
 
@@ -511,7 +519,7 @@ The environment section describes the computational environment in which the ste
     </tr>
     <tr>
       <th>Value</th>
-      <td>The full Docker image name with tag, following the format <code>"<repository>/<image>:<tag>"</code>. Example: <code>"fabdavid/asap_run:v5"</code>, <code>"bioconductor/bioconductor_docker:RELEASE_3_18"</code>.</td>
+      <td>The full Docker image name with tag, following the format <code>"[&lt;registry&gt;/]&lt;repository&gt;/&lt;image&gt;:&lt;tag&gt;"</code>, where the registry host is optional. Example: <code>"fabdavid/asap_run:v5"</code>, <code>"bioconductor/bioconductor_docker:RELEASE_3_18"</code>, <code>"ghcr.io/org/image:1.0"</code>.</td>
     </tr>
 </tbody></table>
 
@@ -532,7 +540,7 @@ The environment section describes the computational environment in which the ste
     </tr>
     <tr>
       <th>Value</th>
-      <td>The content-addressable SHA-256 digest of the Docker image, in the format <code>"sha256:<hex>"</code>. This provides stronger reproducibility guarantees than a mutable tag, since a tag can be reassigned to a different image. Example: <code>"sha256:a7c4d1f2e3b5c6d7e8f9..."</code>.</td>
+      <td>The content-addressable SHA-256 digest of the Docker image, in the format <code>"sha256:&lt;hex&gt;"</code>. This provides stronger reproducibility guarantees than a mutable tag, since a tag can be reassigned to a different image. Example: <code>"sha256:a7c4d1f2e3b5c6d7e8f9..."</code>.</td>
     </tr>
 </tbody></table>
 
@@ -553,7 +561,7 @@ The environment section describes the computational environment in which the ste
     </tr>
     <tr>
       <th>Value</th>
-      <td>A URL pointing to a conda environment specification file (e.g. <code>environment.yml</code>) used for this step. MUST be a valid URL if provided. Either <code>docker_image_name</code> or <code>conda_env_url</code> SHOULD be provided for reproducible steps; both MAY be provided simultaneously. Example: <code>"https://github.com/my-lab/pipeline/blob/v1.0/env/environment.yml"</code>.</td>
+      <td>A URL pointing to a conda environment specification file (e.g. <code>environment.yml</code>) used for this step. MUST be a valid URL if provided. For reproducible steps, a Docker image or a conda environment (<code>conda_env_url</code> or <code>conda_env_file</code>) SHOULD be provided; both MAY be provided. Example: <code>"https://github.com/my-lab/pipeline/blob/v1.0/env/environment.yml"</code>.</td>
     </tr>
 </tbody></table>
 
@@ -574,7 +582,7 @@ The environment section describes the computational environment in which the ste
     </tr>
     <tr>
       <th>Value</th>
-      <td>The full verbatim content of the conda <code>environment.yml</code> file, embedded as a string. Provides the strongest offline reproducibility guarantees when no stable public URL exists. Either <code>conda_env_url</code> or <code>conda_env_file</code> SHOULD be provided (not necessarily both).</td>
+      <td>The full verbatim content of the conda <code>environment.yml</code> file, embedded as a string. Provides the strongest offline reproducibility guarantees when no stable public URL exists. For reproducible steps, a Docker image or a conda environment (<code>conda_env_url</code> or <code>conda_env_file</code>) SHOULD be provided; both MAY be provided.</td>
     </tr>
 </tbody></table>
 
@@ -830,7 +838,7 @@ The environment section describes the computational environment in which the ste
     </tr>
     <tr>
       <th>Value</th>
-      <td>A checksum of the input file for integrity verification, in the format <code>"<algorithm>:<hex>"</code>. SHA-256 is preferred. Example: <code>"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"</code>.</td>
+      <td>A checksum of the input file for integrity verification, in the format <code>"&lt;algorithm&gt;:&lt;hex&gt;"</code>. SHA-256 is preferred. Example: <code>"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"</code>.</td>
     </tr>
 </tbody></table>
 
@@ -1040,10 +1048,10 @@ The following is a complete, valid `analysis_json` document illustrating all fie
 {
   "schema_version": "7.1.0+scfair1.0",
   "pipeline_name": "ASAP Analysis Pipeline",
-  "pipeline_version": "v5",
-  "pipeline_description": "Standard scRNA-seq preprocessing and clustering pipeline for 10x Chromium data, including parsing, QC, normalization, PCA, UMAP, and Leiden clustering.",
+  "pipeline_version": "5.0.0",
+  "pipeline_description": "Standard scRNA-seq preprocessing and clustering pipeline for 10x Chromium data, including parsing, QC, normalization, PCA, neighborhood graph, UMAP, Leiden clustering, and manual cell type annotation.",
   "pipeline_url": "https://github.com/my-lab/asap-pipeline",
-  "creation_date": "2024-01-15T10:30:00Z",
+  "creation_date": "2024-01-16T09:00:00Z",
   "steps": [
     {
       "step_label": "Parsing",
@@ -1223,11 +1231,78 @@ The following is a complete, valid `analysis_json` document illustrating all fie
       "random_seed": null
     },
     {
-      "step_label": "UMAP",
-      "step_description": "Computes UMAP embedding for 2D visualization using the precomputed neighborhood graph.",
-      "step_category": "Embedding",
-      "method": "scanpy.tl.umap",
-      "command": "python embedding.py --input /data/normalized.h5ad --output /data/embedded.h5ad --n-neighbors 15 --min-dist 0.5 --random-state 42",
+      "step_label": "PCA",
+      "step_description": "Computes the first 50 principal components of the log-normalized expression matrix and writes the analysis AnnData object.",
+      "step_category": "Dimensionality Reduction",
+      "method": "scanpy.pp.pca",
+      "command": "python pca.py --input /data/normalized.h5ad --output /data/analysis.h5ad --n-comps 50 --random-state 42",
+      "software_version": "1.10.1",
+      "programming_language": "Python",
+      "programming_language_version": "3.11.5",
+      "docker_repo": "dockerhub",
+      "docker_image_url": "https://hub.docker.com/layers/fabdavid/asap_run/v5",
+      "docker_image_name": "fabdavid/asap_run:v5",
+      "docker_image_digest": "sha256:a7c4d1f2e3b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1",
+      "conda_env_url": null,
+      "conda_env_file": null,
+      "parameters": [
+        {
+          "name": "n_comps",
+          "value": 50,
+          "type": "integer",
+          "description": "Number of principal components to compute."
+        },
+        {
+          "name": "random_state",
+          "value": 42,
+          "type": "integer",
+          "description": "Random seed of the PCA solver."
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Normalized AnnData object",
+          "type": "file",
+          "format": "h5ad",
+          "location": "/data/normalized.h5ad",
+          "description": "Log-normalized AnnData from the Normalization step.",
+          "checksum": null
+        }
+      ],
+      "outputs": [
+        {
+          "label": "Analysis AnnData object",
+          "type": "file",
+          "format": "h5ad",
+          "location": "/data/analysis.h5ad",
+          "description": "AnnData object to which this step and the following steps write their results.",
+          "checksum": null
+        },
+        {
+          "label": "PCA coordinates",
+          "type": "metadata_key",
+          "format": null,
+          "location": "obsm['X_pca']",
+          "description": "Coordinates of the cells on the first 50 principal components (n_cells × 50).",
+          "checksum": null
+        }
+      ],
+      "resources": {
+        "cpu": 4,
+        "memory_gb": 16.0,
+        "gpu": 0,
+        "gpu_model": null
+      },
+      "execution_timestamp": "2024-01-15T10:37:00Z",
+      "execution_duration_seconds": 35.0,
+      "random_seed": 42
+    },
+    {
+      "step_label": "Neighborhood Graph",
+      "step_description": "Builds the k-nearest neighbor graph of the cells in PCA space, used by the UMAP and Leiden clustering steps.",
+      "step_category": "Neighborhood Graph",
+      "method": "scanpy.pp.neighbors",
+      "command": "python neighbors.py --input /data/analysis.h5ad --n-neighbors 15 --n-pcs 50 --random-state 42",
       "software_version": "1.10.1",
       "programming_language": "Python",
       "programming_language_version": "3.11.5",
@@ -1244,6 +1319,73 @@ The following is a complete, valid `analysis_json` document illustrating all fie
           "type": "integer",
           "description": "Number of nearest neighbors used to build the neighborhood graph."
         },
+        {
+          "name": "n_pcs",
+          "value": 50,
+          "type": "integer",
+          "description": "Number of principal components used to compute the distances between cells."
+        },
+        {
+          "name": "random_state",
+          "value": 42,
+          "type": "integer",
+          "description": "Random seed of the approximate nearest neighbor search."
+        }
+      ],
+      "inputs": [
+        {
+          "label": "PCA coordinates",
+          "type": "metadata_key",
+          "format": null,
+          "location": "obsm['X_pca']",
+          "description": "Principal components computed by the PCA step.",
+          "checksum": null
+        }
+      ],
+      "outputs": [
+        {
+          "label": "Neighborhood graph connectivities",
+          "type": "metadata_key",
+          "format": null,
+          "location": "obsp['connectivities']",
+          "description": "Weighted k-nearest neighbor graph (n_cells × n_cells) stored in the AnnData object.",
+          "checksum": null
+        },
+        {
+          "label": "Neighborhood graph distances",
+          "type": "metadata_key",
+          "format": null,
+          "location": "obsp['distances']",
+          "description": "Distances between each cell and its k nearest neighbors (n_cells × n_cells).",
+          "checksum": null
+        }
+      ],
+      "resources": {
+        "cpu": 4,
+        "memory_gb": 16.0,
+        "gpu": 0,
+        "gpu_model": null
+      },
+      "execution_timestamp": "2024-01-15T10:38:00Z",
+      "execution_duration_seconds": 20.3,
+      "random_seed": 42
+    },
+    {
+      "step_label": "UMAP",
+      "step_description": "Computes UMAP embedding for 2D visualization using the neighborhood graph built by the Neighborhood Graph step.",
+      "step_category": "Embedding",
+      "method": "scanpy.tl.umap",
+      "command": "python umap.py --input /data/analysis.h5ad --min-dist 0.5 --random-state 42",
+      "software_version": "1.10.1",
+      "programming_language": "Python",
+      "programming_language_version": "3.11.5",
+      "docker_repo": "dockerhub",
+      "docker_image_url": "https://hub.docker.com/layers/fabdavid/asap_run/v5",
+      "docker_image_name": "fabdavid/asap_run:v5",
+      "docker_image_digest": "sha256:a7c4d1f2e3b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1",
+      "conda_env_url": null,
+      "conda_env_file": null,
+      "parameters": [
         {
           "name": "min_dist",
           "value": 0.5,
@@ -1263,7 +1405,7 @@ The following is a complete, valid `analysis_json` document illustrating all fie
           "type": "metadata_key",
           "format": null,
           "location": "obsp['connectivities']",
-          "description": "Precomputed k-nearest neighbor graph stored in the AnnData object.",
+          "description": "k-nearest neighbor graph computed by the Neighborhood Graph step.",
           "checksum": null
         }
       ],
@@ -1283,8 +1425,67 @@ The following is a complete, valid `analysis_json` document illustrating all fie
         "gpu": 0,
         "gpu_model": null
       },
-      "execution_timestamp": "2024-01-15T11:05:00Z",
+      "execution_timestamp": "2024-01-15T10:39:00Z",
       "execution_duration_seconds": 180.4,
+      "random_seed": 42
+    },
+    {
+      "step_label": "Leiden Clustering",
+      "step_description": "Partitions the cells into clusters with the Leiden algorithm on the neighborhood graph.",
+      "step_category": "Clustering",
+      "method": "scanpy.tl.leiden",
+      "command": "python cluster.py --input /data/analysis.h5ad --resolution 1.0 --random-state 42",
+      "software_version": "1.10.1",
+      "programming_language": "Python",
+      "programming_language_version": "3.11.5",
+      "docker_repo": "dockerhub",
+      "docker_image_url": "https://hub.docker.com/layers/fabdavid/asap_run/v5",
+      "docker_image_name": "fabdavid/asap_run:v5",
+      "docker_image_digest": "sha256:a7c4d1f2e3b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1",
+      "conda_env_url": null,
+      "conda_env_file": null,
+      "parameters": [
+        {
+          "name": "resolution",
+          "value": 1.0,
+          "type": "float",
+          "description": "Resolution parameter: higher values give more, smaller clusters."
+        },
+        {
+          "name": "random_state",
+          "value": 42,
+          "type": "integer",
+          "description": "Random seed of the Leiden optimization."
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Neighborhood graph connectivities",
+          "type": "metadata_key",
+          "format": null,
+          "location": "obsp['connectivities']",
+          "description": "k-nearest neighbor graph computed by the Neighborhood Graph step.",
+          "checksum": null
+        }
+      ],
+      "outputs": [
+        {
+          "label": "Leiden cluster labels",
+          "type": "metadata_key",
+          "format": null,
+          "location": "obs['leiden']",
+          "description": "Cluster assignment of each cell, stored as a categorical column of obs.",
+          "checksum": null
+        }
+      ],
+      "resources": {
+        "cpu": 1,
+        "memory_gb": 8.0,
+        "gpu": 0,
+        "gpu_model": null
+      },
+      "execution_timestamp": "2024-01-15T10:43:00Z",
+      "execution_duration_seconds": 25.7,
       "random_seed": 42
     },
     {
@@ -1317,7 +1518,7 @@ The following is a complete, valid `analysis_json` document illustrating all fie
 
 ## Appendix B: Changelog
 
-### scfair 1.0
+### Schema v7.1.0+scfair1.0
 
 - Initial release of the `analysis_json` schema.
 - Defined top-level pipeline fields: `schema_version`, `pipeline_name`, `pipeline_version`, `pipeline_description`, `pipeline_url`, `creation_date`, `steps`.

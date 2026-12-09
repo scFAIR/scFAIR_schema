@@ -2027,6 +2027,11 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * Added `intended_features` from the final CELLxGENE schema v7.1.0, RECOMMENDED for targeting perturbations (CELLxGENE: curators MAY annotate)
 * multiome schema (['schema_multiome.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_multiome.md)):
   * Every core `uns` key, required or optional (e.g. `default_embedding`, `{column}_colors`, `citation`, `batch_condition`, `analysis_pipeline`), MUST be in the global `uns` and MUST NOT be in `mod[...].uns`, except `X_approximate_distribution`, which describes the `X` of one modality and MUST be in `mod[...].uns` of that modality
+* analysis_json schema (['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema_analysis_json.md)), specific to scFAIR:
+  * A Docker image or a conda environment (`conda_env_url` or `conda_env_file`) SHOULD be provided; both MAY be provided
+  * `docker_image_name` has the format `[<registry>/]<repository>/<image>:<tag>`, with an optional registry host
+  * Added the step categories `"Cell Segmentation"` and `"Neighborhood Graph"`, and a precedence rule for overlapping categories (the most specific category applies)
+  * Normative "should" statements are now written SHOULD, and `pipeline_version` examples follow Semantic Versioning (e.g. `"5.0.0"`)
 
 ## Appendix B. Relevant ontologies
 
