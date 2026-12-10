@@ -27,7 +27,7 @@ This schema applies to datasets whose `assay_ontology_term_id` is a **spatial as
 - <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920105"><code>"EFO:0920105"</code></a> for <i>spatial molecular profiling assay</i> (e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920126"><code>"EFO:0920126"</code></a> for <i>Xenium</i>)
 - <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0009918"><code>"EFO:0009918"</code></a> for <i>smFISH</i> (e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0008992"><code>"EFO:0008992"</code></a> for <i>MERFISH</i>)
 
-Three roots are needed because EFO does not group all spatial platforms under a single term. Unless stated otherwise below, all the requirements of the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md) apply.
+Three roots are needed because EFO does not group all spatial platforms under a single term. If any value of `assay_ontology_term_id` is a spatial assay, every value MUST be a spatial assay: a dataset MUST NOT mix spatial and non-spatial assays. Unless stated otherwise below, all the requirements of the [core schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md) apply.
 
 This version covers transcriptomic spatial assays only. Mass-spectrometry and region-of-interest assays, e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920114"><code>"EFO:0920114"</code></a> for <i>MS-spatial</i> and <a href="https://www.ebi.ac.uk/ols4/ontologies/efo/classes?obo_id=EFO%3A0920109"><code>"EFO:0920109"</code></a> for <i>GeoMx</i>, are out of scope.
 
