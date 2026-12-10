@@ -2016,6 +2016,7 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * `obs['spatial_library_id']` is REQUIRED for other spatial assays; otherwise it MAY be present only if `uns['spatial'][library_id]` is present, and MUST NOT be present otherwise
   * For other spatial assays, `uns['spatial']['is_single']` being `False` only means several libraries and does not make the data non-primary (see [`is_primary_data`](#is_primary_data))
   * The CELLxGENE rule that `tissue_hires_scalef` is the value from `scalefactors_json.json` applies to Visium spot-based assays only
+  * For other spatial assays, `uns['spatial'][library_id]` MAY be an empty `dict` (its keys are all OPTIONAL), an exception to the rule that a `uns` value MUST NOT have a size of zero
   * Added cell segmentation polygons in `uns['spatial'][library_id]['segmentation']` (GeoArrow offsets layout with interleaved coordinates, offsets as half-open index ranges, each ring closed with at least 4 vertices), linked to observations by `obs['segment_id']`
   * Specified the column order of `obsm['spatial']` (x, then y)
 * perturb schema (['schema_perturb.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_perturb.md)):

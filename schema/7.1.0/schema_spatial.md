@@ -398,7 +398,7 @@ The value for each `str` key MUST be a `numpy.ndarray` of shape `(n_obs, m)`, wh
     <tr>
       <th>Value</th>
         <td>If <code>assay_ontology_term_id</code> is a <i>Visium spot-based</i> assay, there MUST be only one <code><i>library_id</i></code>.<br/><br/>
-        If <code>assay_ontology_term_id</code> is one of the <i>other spatial assays</i>, there MUST be one <code><i>library_id</i></code> per value of <code>obs['spatial_library_id']</code>, and no other.
+        If <code>assay_ontology_term_id</code> is one of the <i>other spatial assays</i>, there MUST be one <code><i>library_id</i></code> per value of <code>obs['spatial_library_id']</code>, and no other. Since <code>images</code>, <code>scalefactors</code> and <code>segmentation</code> are all OPTIONAL for these assays, the <code>dict</code> MAY be empty: this is an exception to the rule that a value stored in <code>uns</code> MUST NOT have a size of zero.
         </td>
     </tr>
 </tbody></table>
