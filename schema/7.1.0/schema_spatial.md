@@ -638,6 +638,8 @@ The polygons are stored as plain numeric arrays following the [GeoArrow](https:/
 | `geometry_offsets` | REQUIRED | `numpy.ndarray` of `int32` or `int64`, shape `(n_segments + 1,)` | Segment *s* is made of the rings (Polygon) or of the polygons (MultiPolygon) *j* with `geometry_offsets[s] <= j < geometry_offsets[s+1]` (half-open range). MUST start with `0`, be non-decreasing, and end with `n_rings` (Polygon) or `n_polygons` (MultiPolygon). |
 | `metadata` | REQUIRED | `dict` | See [Segmentation metadata](#segmentation-metadata). |
 
+Additional keys MAY be present in each compartment dictionary.
+
 Polygons SHOULD be valid geometries (no self-intersection), as defined by the [OGC Simple Features](https://www.ogc.org/standard/sfa/) specification.
 
 ### Segmentation metadata
@@ -651,6 +653,8 @@ The `metadata` dictionary describes how the segmentation was obtained. The segme
 | `software_version` | REQUIRED | `str` | The version of `software`, e.g. `"3.0.0.15"`, or `"unknown"`. |
 | `reference_image` | OPTIONAL | `str` | The image the segmentation was computed on, e.g. `"DAPI"`, `"morphology_focus"`, `"H&E"`. |
 | `parameters` | OPTIONAL | `str` | The parameters of the segmentation, as a JSON-encoded string. |
+
+Additional keys MAY be present in `metadata`.
 
 ### Reading and writing segmentation
 

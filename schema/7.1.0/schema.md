@@ -549,7 +549,13 @@ The following table describes the matrix data and layers requirements that are *
         If <code>tissue_type</code> is <code>"cell line"</code>, this MUST be <code>"na"</code>.<br/><br/>If unavailable, this MUST be <code>"unknown"</code>.<br/><br/>
         Otherwise, for Metazoa, this MUST be either:
         <ul>
-          <li>the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/terms?obo_id=UBERON%3A0000105"><code>UBERON:0000105</code></a> for <i>life cycle stage</i> <b>or</b> any term from an imported ontology cross-referenced to it, e.g., <a href="https://www.ebi.ac.uk/ols4/ontologies/hsapdv/terms?obo_id=HsapDv%3A0000000"><code>HsapDv:0000000</code></a> for <i>life cycle stage</i> in <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A9606"><code>NCBITaxon:9606</code></a> for <i>Homo sapiens</i>, excluding <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0000071"><code>UBERON:0000071</code></a> for <i>death stage</i>, and <a href="https://www.ebi.ac.uk/ols4/ontologies/zfs/classes?obo_id=ZFS%3A0000000"><code>ZFS:0000000</code></a> for <i>unknown</i> (<code>"unknown"</code> MUST be used instead); or</li>
+          <li>the most accurate descendant of <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/terms?obo_id=UBERON%3A0000105"><code>UBERON:0000105</code></a> for <i>life cycle stage</i> <b>or</b> any term from an imported ontology cross-referenced to it, e.g., <a href="https://www.ebi.ac.uk/ols4/ontologies/hsapdv/classes?obo_id=HsapDv%3A0000258"><code>HsapDv:0000258</code></a> for <i>adult stage</i>, which <code>collected-metazoan</code> defines as <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0000113"><code>UBERON:0000113</code></a> for <i>post-juvenile adult stage</i> in <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A9606"><code>NCBITaxon:9606</code></a> for <i>Homo sapiens</i>, excluding:
+            <ul>
+              <li><a href="https://www.ebi.ac.uk/ols4/ontologies/uberon/classes?obo_id=UBERON%3A0000071"><code>UBERON:0000071</code></a> for <i>death stage</i> and its descendants;</li>
+              <li>the roots of the species stage ontologies, which <code>collected-metazoan</code> defines as <code>UBERON:0000105</code> restricted to a taxon and which are therefore the root itself, not one of its descendants (e.g. <a href="https://www.ebi.ac.uk/ols4/ontologies/hsapdv/classes?obo_id=HsapDv%3A0000000"><code>HsapDv:0000000</code></a> for <i>life cycle stage</i>, which is <code>UBERON:0000105</code> in <i>Homo sapiens</i>; the full list is in <a href="#b1-taxon-neutral-core-and-clade-specific-ontologies">Appendix B.1</a>);</li>
+              <li><a href="https://www.ebi.ac.uk/ols4/ontologies/zfs/classes?obo_id=ZFS%3A0000000"><code>ZFS:0000000</code></a> for <i>unknown</i> (<code>"unknown"</code> MUST be used instead);</li>
+            </ul>
+          or</li>
           <li>for an organism covered by a row of the table below that gives a taxon-specific validation root, the most accurate term allowed by that root.</li>
         </ul>
         These branches are alternatives: a taxon-specific root does not remove the first branch, and a taxon-neutral <code>UBERON:</code> term remains valid when no more precise taxon-specific term exists (Note 1).<br/><br/>
@@ -580,17 +586,20 @@ The following table describes the matrix data and layers requirements that are *
               <td><code>MmusDv:</code> is merged into<br/><code>collected-metazoan</code>.</td>
             </tr>
             <tr>
-              <td><i>Caenorhabditis elegans</i></td>
-              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A6239"><code>NCBITaxon:6239</code></a></td>
+              <td><i>Nematoda</i> (roundworms)<br/>and <i>Platyhelminthes</i> (flatworms)</td>
+              <td><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A6231"><code>NCBITaxon:6231</code></a> or<br/><a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon/classes?obo_id=NCBITaxon%3A6157"><code>NCBITaxon:6157</code></a>, or one of<br/>their descendants</td>
               <td><code>WBls:</code></td>
               <td>
-                <a href="https://www.ebi.ac.uk/ols4/ontologies/wbls/classes?obo_id=WBls%3A0000669"><code>WBls:0000669</code></a> for <i>unfertilized egg Ce</i>,<br/>
                 the most accurate descendant of<br/>
-                <a href="https://www.ebi.ac.uk/ols4/ontologies/wbls/classes?obo_id=WBls%3A0000803"><code>WBls:0000803</code></a> for <i>C. elegans life stage<br/>occurring during embryogenesis</i>, or<br/>
-                the most accurate descendant of<br/>
-                <a href="https://www.ebi.ac.uk/ols4/ontologies/wbls/classes?obo_id=WBls%3A0000804"><code>WBls:0000804</code></a> for <i>C. elegans life stage<br/>occurring post embryogenesis</i>
+                <a href="https://www.ebi.ac.uk/ols4/ontologies/wbls/classes?obo_id=WBls%3A0000075"><code>WBls:0000075</code></a> for <i>worm life stage</i>
               </td>
-              <td></td>
+              <td>
+                Built for <i>Caenorhabditis elegans</i><br/>
+                (<code>NCBITaxon:6239</code>), it also holds stages<br/>
+                of other nematodes and of flatworms<br/>
+                (e.g. <i>Brugia</i>, <i>Schistosoma</i>):<br/>
+                see <a href="#b1-taxon-neutral-core-and-clade-specific-ontologies">Appendix B.1</a>.
+              </td>
             </tr>
             <tr>
               <td><i>Danio rerio</i></td>
@@ -629,7 +638,11 @@ The following table describes the matrix data and layers requirements that are *
                 <a href="https://www.ebi.ac.uk/ols4/ontologies/fbdv/classes?obo_id=FBdv%3A00007014"><code>FBdv:00007014</code></a> for <i>adult age in days</i>, or<br/>
                 the most accurate descendant of<br/>
                 <a href="https://www.ebi.ac.uk/ols4/ontologies/fbdv/classes?obo_id=FBdv%3A00005259"><code>FBdv:00005259</code></a> for <i>developmental stage</i>,<br/>
-                excluding <a href="https://www.ebi.ac.uk/ols4/ontologies/fbdv/classes?obo_id=FBdv%3A00007012"><code>FBdv:00007012</code></a> for <i>life stage</i>
+                excluding <a href="https://www.ebi.ac.uk/ols4/ontologies/fbdv/classes?obo_id=FBdv%3A00007012"><code>FBdv:00007012</code></a> for <i>life stage</i>, or<br/>
+                the most accurate descendant of<br/>
+                <a href="https://www.ebi.ac.uk/ols4/ontologies/fbdv/classes?obo_id=FBdv%3A00007011"><code>FBdv:00007011</code></a> for <i>embryonic cycle</i>,<br/>
+                <a href="https://www.ebi.ac.uk/ols4/ontologies/fbdv/classes?obo_id=FBdv%3A00007022"><code>FBdv:00007022</code></a> for <i>embryonic cycle<br/>interphase</i> or
+                <a href="https://www.ebi.ac.uk/ols4/ontologies/fbdv/classes?obo_id=FBdv%3A00007023"><code>FBdv:00007023</code></a> for<br/><i>embryonic cycle M-phase</i> (the nuclear<br/>cycles used to stage early embryos)
               </td>
               <td>
                 Built for <i>Drosophila melanogaster</i><br/>
@@ -1936,6 +1949,9 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * Stated the requirement of `experimental_condition_ontology_term_id` as REQUIRED if any observation was exposed to an experimental condition covered by the field, and MUST NOT be present otherwise (the CELLxGENE rule that the field is absent when all values are `"na"` is kept)
   * `development_stage_ontology_term_id`: the CELLxGENE per-species roots (`ZFS:0100000` excluding `ZFS:0000000`; `FBdv:00007014` or `FBdv:00005259` excluding `FBdv:00007012`, for any dipteran; `WBls:0000669`, `WBls:0000803`, `WBls:0000804`) are alternatives to `UBERON:0000105` rather than replacements, so a taxon-neutral `UBERON:` term remains valid when no more precise taxon-specific term exists. For *Homo sapiens* and *Mus musculus* the value is the most accurate descendant of `HsapDv:0000000` and `MmusDv:0000000` *life cycle stage* (the root itself excluded), instead of the CELLxGENE `HsapDv:0000001` and `MmusDv:0000001` *life cycle*, which have no `is_a` descendants (their stages are attached to them by `part_of` only)
   * `development_stage_ontology_term_id`: allowed the stage terms of `CEPH:` and `PORO:` for their clades, and those of Uberon's species-specific life-stage ontologies (e.g. `RnorDv:`, `GgalDv:`), each for its own species; an organism with no row in the table uses such an ontology if one exists for its species, otherwise `UBERON:`
+  * `development_stage_ontology_term_id`: replaced the *Caenorhabditis elegans* roots `WBls:0000669`, `WBls:0000803` and `WBls:0000804` by `WBls:0000075` *worm life stage*, and allowed `WBls:` for `NCBITaxon:6231` for *Nematoda* and `NCBITaxon:6157` for *Platyhelminthes*, or any of their descendants (CELLxGENE: *C. elegans* only), see [Appendix B.1](#b1-taxon-neutral-core-and-clade-specific-ontologies)
+  * `development_stage_ontology_term_id`: added the *Diptera* roots `FBdv:00007011` *embryonic cycle*, `FBdv:00007022` *embryonic cycle interphase* and `FBdv:00007023` *embryonic cycle M-phase*, so that the nuclear cycles used to stage early embryos (e.g. `FBdv:00005292` *embryonic cycle 1*), which have no `is_a` path to the other roots, are valid
+  * `development_stage_ontology_term_id`: excluded the descendants of `UBERON:0000071` *death stage* together with the term, and the roots of the species stage ontologies that `collected-metazoan` defines as `UBERON:0000105` restricted to a taxon (e.g. `HsapDv:0000000`, `RnorDv:0000000`, `XAO:1000000`; full list in [Appendix B.1](#b1-taxon-neutral-core-and-clade-specific-ontologies)), which are the root itself rather than one of its descendants
   * `tissue_ontology_term_id`: limited the prefixes to those listed in Appendix B.1 for the organism's clade, so that `GO:`, `NCBITaxon:`, `COB:`, the Allen brain atlases, `EMAPA:`, `MA:` and `EHDAA2:` terms merged into `collected-metazoan` are not allowed (human and mouse tissues use `UBERON:`, as in CELLxGENE)
   * `tissue_ontology_term_id`: extended the exclusions with `CL:0000000` *cell* and its descendants (CELLxGENE excludes only the cross-referenced cell terms of fly, zebrafish and worm), `UBERON:0003100` *female organism*, `UBERON:0003101` *male organism*, `UBERON:0007197` *hermaphroditic organism*, `HAO:0000013` *cell* and `HAO:0000014` *cell component*, and their descendants
   * `tissue_ontology_term_id`, `cell_type_ontology_term_id`, `development_stage_ontology_term_id`: a taxon-restricted equivalent or subclass of a taxon-neutral term (e.g. `FBbt:00000001` *organism* for `UBERON:0000468`) counts as more precise and MUST be used; the whole-fly example now recommends `FBbt:00000001`
@@ -2007,7 +2023,7 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * Chromosome names and lengths are now taken from the Ensembl assembly declared in `uns['ensembl_assembly']`, replacing the GENCODE human and mouse chromosome tables. Names are the Ensembl sequence names verbatim, with only a `"chr"` prefix removed (e.g. `"1"` and `"MT"` for human, `"mitochondrion_genome"` for *Drosophila melanogaster*); there is no general rule renaming the mitochondrial genome to `"MT"`, and a 10x reference's `"chrM"` maps to the Ensembl name of the declared assembly
   * Stated explicitly that `var` genomic-region coordinates are 0-based and half-open (unlike the 1-based, fully closed `derived_genomic_regions` of the perturb schema)
   * `feature_name`, `feature_reference`, `feature_length` and `feature_type` MAY be present in `var`; if present, the core gene-centric rules do not apply to them (e.g. `feature_name` may hold a nearest-gene annotation)
-  * The fragments file MUST be position-sorted and bgzip-compressed by the submitter (previously generated by CELLxGENE Discover)
+  * The fragments file MUST be position-sorted and bgzip-compressed by the submitter (previously generated by CELLxGENE Discover): the rows of each chromosome are contiguous and sorted by start, the chromosomes in any order (what tabix needs), and the file SHOULD end with the BGZF end-of-file block
 * spatial schema (['schema_spatial.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_spatial.md)):
   * Added a [Scope](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_spatial.md#scope): spatial assays are descendants of `EFO:0008994`, `EFO:0920105` or `EFO:0009918`, in three families (Visium spot-based, bead-based, other spatial assays); this version covers transcriptomic spatial assays only, mass-spectrometry and region-of-interest assays (e.g. `EFO:0920114` *MS-spatial*, `EFO:0920109` *GeoMx*) being out of scope; `suspension_type` MUST be `"na"` for every spatial assay
   * A dataset MUST NOT mix spatial and non-spatial assays
@@ -2020,17 +2036,17 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * For other spatial assays, `uns['spatial']['is_single']` being `False` only means several libraries and does not make the data non-primary (see [`is_primary_data`](#is_primary_data))
   * The CELLxGENE rule that `tissue_hires_scalef` is the value from `scalefactors_json.json` applies to Visium spot-based assays only
   * For other spatial assays, `uns['spatial'][library_id]` MAY be an empty `dict` (its keys are all OPTIONAL), an exception to the rule that a `uns` value MUST NOT have a size of zero
-  * Added cell segmentation polygons in `uns['spatial'][library_id]['segmentation']` (GeoArrow offsets layout with interleaved coordinates, offsets as half-open index ranges, each ring closed with at least 4 vertices), linked to observations by `obs['segment_id']`
+  * Added cell segmentation polygons in `uns['spatial'][library_id]['segmentation']` (GeoArrow offsets layout with interleaved coordinates, offsets as half-open index ranges, each ring closed with at least 4 vertices), linked to observations by `obs['segment_id']`; additional keys MAY be present in a compartment dictionary and in its `metadata`
   * Specified the column order of `obsm['spatial']` (x, then y)
 * perturb schema (['schema_perturb.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_perturb.md)):
   * Added a Scope: the perturb schema applies to datasets in which any observation received a CRISPR perturbation with a Cas9-type guide. `obs['genetic_perturbation_id']` and `uns['genetic_perturbations']` are both REQUIRED for such datasets and MUST NOT be present otherwise. Datasets with only other genetic perturbations (Cas12a, RNAi, ORF) are out of scope, do not use these fields, and do not list `"genetic"` in `perturbation_types`
   * Allowed any organism, with `derived_genomic_regions` and `derived_features` computed against the Ensembl release and assembly of the dataset, and made them OPTIONAL
-  * `derived_genomic_regions` use 1-based, fully closed coordinates (e.g. `"1:12345-12364(+)"`), with the Ensembl sequence name verbatim as sequence identifier; the protospacer adjacent motif is matched immediately 3' of the protospacer in the target DNA
+  * `derived_genomic_regions` use 1-based, fully closed coordinates (e.g. `"1:12345-12364(+)"`), with the Ensembl sequence name verbatim as sequence identifier (only a `"chr"` prefix carried by the Ensembl name may be removed) and END at most the length of that sequence; the protospacer adjacent motif is matched immediately 3' of the protospacer in the target DNA
   * If every perturbation referenced by an observation has the role `"control"`, `genetic_perturbation_strategy` MUST be `"control"` (`perturbation_types` still contains `"genetic"`)
   * `genetic_perturbation_strategy` is categorical (CELLxGENE: `str`)
   * Added `intended_features` from the final CELLxGENE schema v7.1.0, RECOMMENDED for targeting perturbations (CELLxGENE: curators MAY annotate)
 * multiome schema (['schema_multiome.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_multiome.md)):
-  * Every core `uns` key, required or optional (e.g. `default_embedding`, `{column}_colors`, `citation`, `batch_condition`, `analysis_pipeline`), MUST be in the global `uns` and MUST NOT be in `mod[...].uns`, except `X_approximate_distribution`, which describes the `X` of one modality and MUST be in `mod[...].uns` of that modality
+  * Every core `uns` key, required or optional (e.g. `default_embedding`, `citation`, `batch_condition`, `analysis_pipeline`), MUST be in the global `uns` and MUST NOT be in `mod[...].uns`, except `X_approximate_distribution`, which describes the `X` of one modality and MUST be in `mod[...].uns` of that modality, and `{column}_colors`, which MUST be in the `uns` of the object that holds the column (global or modality)
 * analysis_json schema (['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_analysis_json.md)), specific to scFAIR:
   * A Docker image or a conda environment (`conda_env_url` or `conda_env_file`) SHOULD be provided; both MAY be provided
   * `docker_image_name` has the format `[<registry>/]<repository>/<image>:<tag>`, with an optional registry host
@@ -2158,9 +2174,9 @@ Terms from a clade-specific ontology MUST NOT be used for an organism outside th
 | Metazoa | *Danio rerio* | `NCBITaxon:7955` | `ZFS:` | development stage | `ZFS:0100000` (excluding `ZFS:0000000`) | **standalone** |
 | Metazoa | *Xenopus* | `NCBITaxon:8353` | `XAO:` | tissue, cell type, development stage | `UBERON:0001062`, `CL:0000000`, `UBERON:0000105` | yes |
 | Metazoa | *Diptera* (true flies) | `NCBITaxon:7147` | `FBbt:` | tissue, cell type | `UBERON:0001062`, `CL:0000000` | yes |
-| Metazoa | *Diptera* (true flies) | `NCBITaxon:7147` | `FBdv:` | development stage | `FBdv:00007014`, `FBdv:00005259` (excluding `FBdv:00007012`) | yes |
+| Metazoa | *Diptera* (true flies) | `NCBITaxon:7147` | `FBdv:` | development stage | `FBdv:00007014`, `FBdv:00005259` (excluding `FBdv:00007012`), `FBdv:00007011`, `FBdv:00007022`, `FBdv:00007023` | yes |
 | Metazoa | *Caenorhabditis elegans* | `NCBITaxon:6239` | `WBbt:` | tissue, cell type | `UBERON:0001062`, `CL:0000000` | yes |
-| Metazoa | *Caenorhabditis elegans* | `NCBITaxon:6239` | `WBls:` | life stage | `WBls:0000669` (the term itself), `WBls:0000803`, `WBls:0000804` | yes |
+| Metazoa | *Nematoda* (roundworms), *Platyhelminthes* (flatworms) | `NCBITaxon:6231`, `NCBITaxon:6157` | `WBls:` | life stage | `WBls:0000075` | yes |
 | Metazoa | *Cephalopoda* | `NCBITaxon:6605` | `CEPH:` | tissue, cell type, development stage | `UBERON:0001062`, `CL:0000000`, `UBERON:0000105` | yes |
 | Metazoa | *Ctenophora* (comb jellies) | `NCBITaxon:10197` | `CTENO:` | tissue, cell type, development stage | `UBERON:0001062`, `CL:0000000`, `UBERON:0000105` | yes |
 | Metazoa | *Porifera* (sponges) | `NCBITaxon:6040` | `PORO:` | tissue, cell type, development stage | `UBERON:0001062`, `CL:0000000`, `UBERON:0000105` | yes |
@@ -2193,5 +2209,9 @@ Terms from a clade-specific ontology MUST NOT be used for an organism outside th
 
 A taxon-specific development stage root (`HsapDv:`, `MmusDv:`, `ZFS:`, `FBdv:`, `WBls:`) is an alternative to `UBERON:0000105`, not a replacement: see [`development_stage_ontology_term_id`](#development_stage_ontology_term_id).
 
+**Roots of the species stage ontologies.** `collected-metazoan` defines the root of each species stage ontology as `UBERON:0000105` *life cycle stage* restricted to that taxon (a logical definition with the genus `UBERON:0000105`). Such a term is the root itself, not one of its descendants, and MUST NOT be used as a `development_stage_ontology_term_id`: `AcarDv:0000000`, `BtauDv:0000000`, `CfamDv:0000000`, `ChirDv:0000000`, `CporDv:0000000`, `DpseDv:0000000`, `DsimDv:0000000`, `EcabDv:0000000`, `FBdv:00007012`, `FcatDv:0000000`, `GgalDv:0000000`, `GgorDv:0000000`, `HsapDv:0000000`, `MdomDv:0000000`, `MmulDv:0000000`, `MmusDv:0000000`, `OanaDv:0000000`, `OariDv:0000000`, `OcunDv:0000000`, `PpanDv:0000000`, `PtroDv:0000000`, `RnorDv:0000000`, `SsalDv:0000000`, `SscrDv:0000000`, `WBls:0000002` and `XAO:1000000`. Their descendants remain valid.
+
 **Diptera.** `FBbt:` and `FBdv:` are developed by FlyBase for *Drosophila melanogaster* (`NCBITaxon:7227`), but MAY be used for `NCBITaxon:7147` for *Diptera* or any of its descendants (e.g. *Aedes aegypti*, *Anopheles gambiae*). For these species they act as a proxy, given how well dipteran anatomy and developmental stages are conserved. For a dipteran other than *Drosophila*, a `FBbt:` or `FBdv:` term SHOULD only be used if the structure, cell type or stage it describes exists in the species under study. Otherwise, the closest taxon-neutral `UBERON:` or `CL:` term SHOULD be used.
+
+**Nematoda and Platyhelminthes.** `WBls:` is developed by WormBase for *Caenorhabditis elegans* (`NCBITaxon:6239`), but it also holds the life stages of other nematodes and of flatworms (e.g. *Brugia*, *Onchocerca*, *Strongyloides*, *Schistosoma*, cestodes). It MAY be used for `NCBITaxon:6231` for *Nematoda* and `NCBITaxon:6157` for *Platyhelminthes*, or any of their descendants. A `WBls:` term SHOULD only be used if the stage it describes exists in the species under study (e.g. not a *Brugia* stage for *Schistosoma mansoni*); otherwise the closest taxon-neutral `UBERON:` term SHOULD be used. `WBbt:` remains restricted to *Caenorhabditis elegans*.
 
