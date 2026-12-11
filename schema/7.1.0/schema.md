@@ -201,7 +201,7 @@ Note that the `UBERON:0001062` / `CL:0000000` / `UBERON:0000105` descendant requ
 
 **Special values stand alone.** The special values `"unknown"` and `"na"` are not terms. Where a field allows one of them and also allows several terms, the special value MUST be the whole value: it MUST NOT be combined with a term or with another special value. For example, `"CL:0000057 || unknown"`, `"PATO:0000383 || na"` and `"na || unknown"` are not valid.
 
-**Missing values.** Every observation MUST have a value in each REQUIRED `obs` column, and in each conditionally REQUIRED `obs` column whose condition is met (e.g. `experimental_condition_ontology_term_id` when any observation was exposed to an experimental condition). A missing value (`NaN`, `None` or null, a categorical code of `-1`, or an empty string `""`) MUST NOT be used. Where the information is not available for an observation, the value MUST be the special value that the field defines for that case (e.g. `"unknown"` or `"na"`).
+**Missing values.** Every observation MUST have a value in each REQUIRED `obs` column, and in each conditionally REQUIRED `obs` column whose condition is met (e.g. `experimental_condition_ontology_term_id` when any observation was exposed to an experimental condition). A missing value (`NaN`, `None` or null, a categorical code of `-1`, an empty string `""`, or a string of only whitespace) MUST NOT be used. Where the information is not available for an observation and the field defines a special value for that case (e.g. `"unknown"` or `"na"`), that value MUST be used.
 
 ## `X` (Matrix Layers)
 
@@ -1949,7 +1949,7 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
 * Expanded the **Note on types** of [General Requirements](#general-requirements) into an **Important note on types**, on the difference between reported Python types and HDF5 inner typing
 * Added two paragraphs to [General Requirements](#general-requirements):
   * **Special values stand alone**: where a field allows `"unknown"` or `"na"` and also several terms, the special value MUST be the whole value, never combined with a term or with another special value
-  * **Missing values**: every observation MUST have a value in each REQUIRED `obs` column, and in each conditionally REQUIRED `obs` column whose condition is met; `NaN`, null, a categorical code of `-1` and the empty string are not values
+  * **Missing values**: every observation MUST have a value in each REQUIRED `obs` column, and in each conditionally REQUIRED `obs` column whose condition is met; `NaN`, null, a categorical code of `-1`, the empty string and a string of only whitespace are not values
 * **Required Gene Annotations**
   * This section was removed, but its content was moved to the [`index`](#index-1) subsection of [`var` and `raw.var`](#var-and-rawvar-gene-metadata) section where it immediately applies
   * CZI CELLxGENE schema only handles certain Taxons, and specify a fixed Ensembl release for each species that they "attach" to the schema version as fixed. scFAIR allows gene annotations from any Ensembl species, and any release present in the [Ensembl database](https://www.ensembl.org/index.html). You can check available species from [species.json](https://ftp.ebi.ac.uk/pub/ensemblorganisms/species.json)
