@@ -11,3 +11,8 @@ We implemented a validator in [ASAP](https://asap-test.epfl.ch/compliance/file-c
 The validator takes a `.h5ad` or `.h5mu` file, or an AnnData-Zarr store as an uncompressed `.zarr.zip` archive, together with the fragments file for scATAC-seq datasets. The spatial schema also allows a `.zarr` directory, but the validator cannot take a directory: zip the store without compression, with the store's root at the root of the archive (e.g. `cd dataset.zarr && zip -r -0 ../dataset.zarr.zip .`), and submit the `.zarr.zip` file.
 
 Of note, for this we implemented the rules of the latest schema in a YAML-formatted configuration file, which you can access [here](https://github.com/DeplanckeLab/asap_web/blob/main/src/config/scfair/7.1.0/rules.yaml).
+
+## License
+The scFAIR schema is dedicated to the public domain under [CC0 1.0 Universal](LICENSE). It is derived from the [CZI CELLxGENE schema](https://github.com/chanzuckerberg/single-cell-curation), released under the MIT License: the material adapted from it keeps that license, and [NOTICE](NOTICE) says which parts these are and reproduces the license text.
+
+The validator's rules file, [`rules.yaml`](https://github.com/DeplanckeLab/asap_web/blob/main/src/config/scfair/7.1.0/rules.yaml) in DeplanckeLab/asap_web, is also released under CC0 1.0, separately from the rest of ASAP.
