@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use the scFAIR metadata schema, please cite it using the metadata from this file."
+type: software
+title: "scFAIR metadata schema for single-cell data"
+version: "7.1.0+scfair1.0"
+abstract: >-
+  Metadata schema for single-cell data stored as AnnData (.h5ad, AnnData-Zarr)
+  or MuData (.h5mu). It is a fork of the CZI CELLxGENE schema 7.1.0, extended
+  to any species of Metazoa or Viridiplantae with an Ensembl gene annotation,
+  with clade-specific ontologies, and with sub-schemas for spatial,
+  CRISPR perturbation, scATAC-seq and paired RNA + ATAC (multiome) data, plus
+  a JSON description of the analysis pipeline.
+authors:
+  - family-names: Gardeux
+    given-names: Vincent
+    orcid: "https://orcid.org/0000-0001-8954-2161"
+    affiliation: EPFL
+repository-code: "https://github.com/scFAIR/scFAIR_schema"
+url: "https://sc-fair.org/"
+license: CC0-1.0
+keywords:
+  - single-cell
+  - metadata schema
+  - FAIR data
+  - AnnData
+  - MuData
+  - ontology
+  - CELLxGENE
+references:
+  - type: software
+    title: "CELLxGENE schema"
+    authors:
+      - name: "Chan Zuckerberg Initiative"
+    version: "7.1.0"
+    repository-code: "https://github.com/chanzuckerberg/single-cell-curation"
+    license: MIT

@@ -1,0 +1,30 @@
+{
+  "title": "scFAIR metadata schema for single-cell data",
+  "upload_type": "software",
+  "description": "<p>Metadata schema for single-cell data stored as AnnData (.h5ad, AnnData-Zarr) or MuData (.h5mu). It is a fork of the CZI CELLxGENE schema 7.1.0, extended to any species of Metazoa or Viridiplantae with an Ensembl gene annotation, with clade-specific ontologies, and with sub-schemas for spatial, CRISPR perturbation, scATAC-seq and paired RNA + ATAC (multiome) data, plus a JSON description of the analysis pipeline.</p><p>The text adapted from the CZI CELLxGENE schema remains under the MIT License (see NOTICE); the scFAIR additions are dedicated to the public domain under CC0 1.0.</p>",
+  "creators": [
+    {
+      "name": "Gardeux, Vincent",
+      "orcid": "0000-0001-8954-2161",
+      "affiliation": "EPFL"
+    }
+  ],
+  "license": "cc0-1.0",
+  "access_right": "open",
+  "keywords": [
+    "single-cell",
+    "metadata schema",
+    "FAIR data",
+    "AnnData",
+    "MuData",
+    "ontology",
+    "CELLxGENE"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/chanzuckerberg/single-cell-curation",
+      "relation": "isDerivedFrom",
+      "resource_type": "software"
+    }
+  ]
+}

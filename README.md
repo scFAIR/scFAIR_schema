@@ -12,6 +12,9 @@ The validator takes a `.h5ad` or `.h5mu` file, or an AnnData-Zarr store as an un
 
 Of note, for this we implemented the rules of the latest schema in a YAML-formatted configuration file, which you can access [here](https://github.com/DeplanckeLab/asap_web/blob/main/src/config/scfair/7.1.0/rules.yaml).
 
+## Releases
+The current release is `7.1.0+scfair1.0`, tagged with the same name; the tag freezes the text of the release. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for a summary of the changes from the CZI CELLxGENE schema 7.1.0, and [Appendix A of schema.md](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md#appendix-a-changelog) for the full list. To cite the schema, use [CITATION.cff](CITATION.cff).
+
 ## License
 The scFAIR schema is dedicated to the public domain under [CC0 1.0 Universal](LICENSE). It is derived from the [CZI CELLxGENE schema](https://github.com/chanzuckerberg/single-cell-curation), released under the MIT License: the material adapted from it keeps that license, and [NOTICE](NOTICE) says which parts these are and reproduces the license text.
 
