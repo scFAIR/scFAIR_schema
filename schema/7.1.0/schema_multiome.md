@@ -2,7 +2,7 @@
 
 Maintainer: vincent.gardeux@epfl.ch
 
-Document Status: _Drafting_
+Document Status: _Released_
 
 Version: 7.1.0+scfair1.0
 

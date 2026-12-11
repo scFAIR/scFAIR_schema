@@ -2,7 +2,7 @@
 
 Maintainer: vincent.gardeux@epfl.ch
 
-Document Status: _Drafting_
+Document Status: _Released_
 
 Version: 7.1.0+scfair1.0
 
@@ -12,7 +12,11 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 
 ## Schema versioning
 
-The scFAIR schema version is based on [Semantic Versioning](https://semver.org/) and matches major/minor versions of the CZI CELLxGENE schemas (see below for exact fork).
+An scFAIR schema version has two parts, e.g. `7.1.0+scfair1.0`:
+* `7.1.0` is the version of the CZI CELLxGENE schema that scFAIR forked (see [Appendix A](#appendix-a-changelog) for the exact fork). It follows CELLxGENE's [Semantic Versioning](https://semver.org/).
+* `+scfair1.0` numbers the scFAIR releases made on that CELLxGENE version (`1.0` is the first).
+
+In Semantic Versioning the part after `+` is build metadata, which is ignored when versions are ordered: `7.1.0+scfair1.0` and a later `7.1.0+scfair1.1` have the same precedence. scFAIR releases are therefore told apart by their full version string, suffix included, never by Semantic Versioning precedence alone. Each release is tagged in this repository with its version (e.g. the Git tag `7.1.0+scfair1.0`), and the tag freezes the text of that release; the `main` branch can receive corrections after it.
 
 Since this is the first fork of the CZI CELLxGENE schema, all changes are documented in the scFAIR schema [Changelog](#appendix-a-changelog).
 
@@ -1713,7 +1717,9 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
     <tr>
       <th>Value</th>
       <td>
-        This MUST be a valid schema URL e.g. the current one <code>"https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md"</code>.
+        This MUST be a valid schema URL e.g. the current one <code>"https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md"</code>.<br/><br/>
+        The URL of the release tag, <code>"https://github.com/scFAIR/scFAIR_schema/blob/7.1.0+scfair1.0/schema/7.1.0/schema.md"</code>, is also valid: it points to the text of release <code>7.1.0+scfair1.0</code>, frozen by the tag (see <a href="#schema-versioning">Schema versioning</a>), while the <code>main</code> URL follows later corrections.<br/><br/>
+        Two URLs written by earlier drafts of this schema remain valid, so that files made with them still pass: <code>"https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md"</code> (the former name of this repository, which redirects to the current one) and <code>"https://github.com/scFAIR/scFAIR/edit/main/schema/7.1.0/schema.md"</code> (the form required until December 2026).
       </td>
     </tr>
 </tbody></table>
@@ -1736,7 +1742,8 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
     <tr>
       <th>Value</th>
       <td>
-        This MUST be a valid schema version e.g. the current one <code>"7.1.0+scfair1.0"</code>.
+        This MUST be a valid schema version e.g. the current one <code>"7.1.0+scfair1.0"</code> (see <a href="#schema-versioning">Schema versioning</a>).<br/><br/>
+        The value <code>"7.1.0_scfair"</code>, written by earlier drafts of this schema (February to June 2026), remains valid, so that files made with it still pass.
       </td>
     </tr>
 </tbody></table>
@@ -1929,6 +1936,7 @@ The following keys and values in `uns` are OPTIONAL. If the key is present, then
 ### Schema v7.1.0
 This is the first fork of CELLxGENE schema. So, here are recorded the differences with CZI CELLxGENE schema v7.1.0
 
+* [Schema versioning](#schema-versioning): the version is the CELLxGENE version followed by `+scfair` and the scFAIR release number (`7.1.0+scfair1.0`). Semantic Versioning ignores this suffix (build metadata) when ordering versions, so scFAIR releases are told apart by the full version string and by the Git tag of the same name, which freezes the text of each release
 * **Required ontologies**
   * Moved the **Required Ontologies** table of the CELLxGENE *Integration Metadata* section to [Appendix B. Relevant ontologies](#appendix-b-relevant-ontologies). Its *Release* column now gives a reference release instead of a release pinned to the schema version: later releases MAY be used, and terms that are obsolete in the release used MUST NOT be used
   * Made the [Uberon collected metazoan ontology] (`collected-metazoan`) of the [Uberon multi-species anatomy ontology] the validation source for anatomy, cell types, and developmental and life stages; the [Uberon composite metazoan ontology] MAY be used for search and roll-up only, because it drops merged taxon-specific identifiers (e.g. `FBbt:00000015`)
@@ -1960,7 +1968,7 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * Modified `sex_ontology_term_id` and `sex` to allow multiple terms with a separator ` || ` for samples pooling individuals of different sexes (e.g. `"PATO:0000383 || PATO:0000384"`), for every organism (*Viridiplantae*, *Porifera*, *Ctenophora* and *Caenorhabditis elegans* included) and with PATO sex terms only (`"na"` and `"unknown"` are never part of a combination), to use `"na"` for any organism without an applicable sex phenotype, and to allow `"unknown"` for *Caenorhabditis elegans* when the sex was not recorded
   * `tissue_ontology_term_id`, `cell_type_ontology_term_id`, `development_stage_ontology_term_id`, `sex_ontology_term_id`, `self_reported_ethnicity_ontology_term_id` and `experimental_condition_ontology_term_id`, and `genetic_perturbation_id` of the perturb schema: the special values `"unknown"` and `"na"` MUST be the whole value and MUST NOT be combined with terms or with each other in a multi-term value (stated once in [General Requirements](#general-requirements), and in each field)
   * Stated the requirement of `experimental_condition_ontology_term_id` as REQUIRED if any observation was exposed to an experimental condition covered by the field, and MUST NOT be present otherwise (the CELLxGENE rule that the field is absent when all values are `"na"` is kept)
-  * `development_stage_ontology_term_id`: the CELLxGENE per-species roots (`ZFS:0100000` excluding `ZFS:0000000`; `FBdv:00007014` or `FBdv:00005259` excluding `FBdv:00007012`, for any dipteran; `WBls:0000669`, `WBls:0000803`, `WBls:0000804`) are alternatives to `UBERON:0000105` rather than replacements, so a taxon-neutral `UBERON:` term remains valid when no more precise taxon-specific term exists. For *Homo sapiens* and *Mus musculus* the value is the most accurate descendant of `HsapDv:0000000` and `MmusDv:0000000` *life cycle stage* (the root itself excluded), instead of the CELLxGENE `HsapDv:0000001` and `MmusDv:0000001` *life cycle*, which have no `is_a` descendants (their stages are attached to them by `part_of` only)
+  * `development_stage_ontology_term_id`: the per-species validation roots are alternatives to `UBERON:0000105` rather than replacements (CELLxGENE: replacements), so a taxon-neutral `UBERON:` term remains valid when no more precise taxon-specific term exists. The per-species roots of this schema are `ZFS:0100000` excluding `ZFS:0000000`; `FBdv:00007014` or `FBdv:00005259` excluding `FBdv:00007012`, for any dipteran (with the three nuclear-cycle roots added below); and `WBls:0000075`, which replaces the three CELLxGENE *Caenorhabditis elegans* roots `WBls:0000669`, `WBls:0000803` and `WBls:0000804` (see below). For *Homo sapiens* and *Mus musculus* the value is the most accurate descendant of `HsapDv:0000000` and `MmusDv:0000000` *life cycle stage* (the root itself excluded), instead of the CELLxGENE `HsapDv:0000001` and `MmusDv:0000001` *life cycle*, which have no `is_a` descendants (their stages are attached to them by `part_of` only)
   * `development_stage_ontology_term_id`: allowed the stage terms of `CEPH:` and `PORO:` for their clades, and those of Uberon's species-specific life-stage ontologies (e.g. `RnorDv:`, `GgalDv:`), each for its own species; an organism with no row in the table uses such an ontology if one exists for its species, otherwise `UBERON:`
   * `development_stage_ontology_term_id`: replaced the *Caenorhabditis elegans* roots `WBls:0000669`, `WBls:0000803` and `WBls:0000804` by `WBls:0000075` *worm life stage*, and allowed `WBls:` for `NCBITaxon:6231` for *Nematoda* and `NCBITaxon:6157` for *Platyhelminthes*, or any of their descendants (CELLxGENE: *C. elegans* only), see [Appendix B.1](#b1-taxon-neutral-core-and-clade-specific-ontologies)
   * `development_stage_ontology_term_id`: added the *Diptera* roots `FBdv:00007011` *embryonic cycle*, `FBdv:00007022` *embryonic cycle interphase* and `FBdv:00007023` *embryonic cycle M-phase*, so that the nuclear cycles used to stage early embryos (e.g. `FBdv:00005292` *embryonic cycle 1*), which have no `is_a` path to the other roots, are valid
@@ -2006,6 +2014,7 @@ This is the first fork of CELLxGENE schema. So, here are recorded the difference
   * `organism` is typed `str` (CELLxGENE: categorical, which does not apply to `uns`)
   * Modified `citation` so that it contains only the DOI URL of the publication (instead of the full citation text generated by CELLxGENE). Made this field OPTIONAL
   * [`schema_reference`](#schema_reference) and [`schema_version`](#schema_version) MUST be a valid schema URL and version, e.g. the current ones `"https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md"` and `"7.1.0+scfair1.0"` (CELLxGENE: fixed values pointing to the CELLxGENE schema)
+  * [`schema_reference`](#schema_reference): the URL of the release tag, `"https://github.com/scFAIR/scFAIR_schema/blob/7.1.0+scfair1.0/schema/7.1.0/schema.md"`, is valid, and the values written by earlier drafts of this schema remain valid: `"https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md"` (former repository name) and `"https://github.com/scFAIR/scFAIR/edit/main/schema/7.1.0/schema.md"`; [`schema_version`](#schema_version): the draft value `"7.1.0_scfair"` remains valid
 * Move scTAC-seq assets to atac-specific schema ['schema_atac.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_atac.md#scatac-seq-assets)
 * Created the analysis-specific schema ['schema_analysis_json.md'](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_analysis_json.md) in JSON, for storing the analysis and annotation pipeline. The JSON entry itself is stored in uns/[`analysis_pipeline`](#analysis_pipeline)
 * Changed the format of the tables, specifically Annotator -> Requirement, and created a specific field for the type, instead of merging with Value
