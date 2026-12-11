@@ -796,7 +796,7 @@ The environment section describes the computational environment in which the ste
     </tr>
     <tr>
       <th>Value</th>
-      <td>The file path, URL, or h5ad slot key of the input. MAY be a relative path, absolute path, or URL. For <code>"metadata_key"</code> type inputs, this SHOULD be the Python-style accessor string. Example: <code>"data/raw/matrix.mtx.gz"</code>, <code>"https://ftp.ncbi.nlm.nih.gov/..."</code>, <code>"obsm['X_pca']"</code>, <code>"uns['neighbors']"</code>.</td>
+      <td>The file path, URL, or h5ad slot key of the input. MAY be a relative path, absolute path, or URL. For <code>"metadata_key"</code> type inputs, this SHOULD be the Python-style accessor string of the AnnData (or MuData) object, without the object name (e.g. <code>"obsm['X_pca']"</code>, not <code>"adata.obsm['X_pca']"</code>). Example: <code>"data/raw/matrix.mtx.gz"</code>, <code>"https://ftp.ncbi.nlm.nih.gov/..."</code>, <code>"obsm['X_pca']"</code>, <code>"uns['neighbors']"</code>.</td>
     </tr>
 </tbody></table>
 
