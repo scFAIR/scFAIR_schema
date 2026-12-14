@@ -1718,8 +1718,6 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
       <th>Value</th>
       <td>
         This MUST be a valid schema URL e.g. the current one <code>"https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md"</code>.<br/><br/>
-        The URL of the release tag, <code>"https://github.com/scFAIR/scFAIR_schema/blob/7.1.0+scfair1.0/schema/7.1.0/schema.md"</code>, is also valid: it points to the text of release <code>7.1.0+scfair1.0</code>, frozen by the tag (see <a href="#schema-versioning">Schema versioning</a>), while the <code>main</code> URL follows later corrections.<br/><br/>
-        Two URLs written by earlier drafts of this schema remain valid, so that files made with them still pass: <code>"https://github.com/scFAIR/scFAIR/blob/main/schema/7.1.0/schema.md"</code> (the former name of this repository, which redirects to the current one) and <code>"https://github.com/scFAIR/scFAIR/edit/main/schema/7.1.0/schema.md"</code> (the form required until December 2026).
       </td>
     </tr>
 </tbody></table>
