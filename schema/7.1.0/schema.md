@@ -1717,7 +1717,7 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
     <tr>
       <th>Value</th>
       <td>
-        This MUST be a valid schema URL e.g. the current one <code>"https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md"</code>.<br/>
+        This MUST be a valid schema URL e.g. the current one <code>"https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema.md"</code>. It can also correspond to an earlier version or a different branch.<br/>
       </td>
     </tr>
 </tbody></table>
