@@ -1740,7 +1740,7 @@ If present, the size of the ndarray stored for a key in `varp` MUST NOT be zero.
     <tr>
       <th>Value</th>
       <td>
-        This MUST be a valid schema version e.g. the current one <code>"7.1.0+scfair1.0"</code> (see <a href="#schema-versioning">Schema versioning</a>).<br/>
+        This MUST be a valid schema version e.g. the current one <code>"7.1.0+scfair1.0"</code> (see <a href="#schema-versioning">Schema versioning</a>). It can also correspond to an earlier version or a different branch.<br/>
       </td>
     </tr>
 </tbody></table>
