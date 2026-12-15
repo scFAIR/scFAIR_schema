@@ -60,7 +60,7 @@ This document is organized by:
 
 ## General Requirements
 
-**AnnData.** The canonical data format adopted by scFAIR is HDF5-backed [AnnData](https://anndata.readthedocs.io/en/latest) as written by AnnData version 0.8.0 or greater. The on-disk format MUST be [AnnData specification (v0.1.0)](https://anndata.readthedocs.io/en/latest/fileformat-prose.html#anndata-specification-v0-1-0). Part of the rationale for selecting this format is to allow resources to access both the data and metadata within a single file. The schema requirements and definitions for the AnnData `X`, `obs`, `var`, `raw.var`, `obsm`, and `uns` attributes are described below.
+**AnnData.** The canonical data format adopted by scFAIR is HDF5-backed [AnnData](https://anndata.readthedocs.io/en/latest) as written by AnnData (recommended version 0.8.0 or greater, but earlier versions are accepted). The on-disk format MUST be [AnnData specification (v0.1.0)](https://anndata.readthedocs.io/en/latest/fileformat-prose.html#anndata-specification-v0-1-0). Part of the rationale for selecting this format is to allow resources to access both the data and metadata within a single file. The schema requirements and definitions for the AnnData `X`, `obs`, `var`, `raw.var`, `obsm`, and `uns` attributes are described below.
 
 **File formats.** A dataset MUST be submitted as a single `.h5ad` file, with the following exceptions, described in the corresponding sub-schemas:
 * A spatial dataset MAY instead be submitted as an AnnData-Zarr store (`.zarr` directory or `.zarr.zip` archive), with exactly the same content as the `.h5ad` file. See the [spatial schema](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/schema_spatial.md#file-formats).
