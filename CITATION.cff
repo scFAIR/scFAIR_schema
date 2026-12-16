@@ -3,6 +3,8 @@ message: "If you use the scFAIR metadata schema, please cite it using the metada
 type: software
 title: "scFAIR metadata schema for single-cell data"
 version: "7.1.0+scfair1.0"
+doi: 10.5281/zenodo.25294198
+date-released: 2026-12-16
 abstract: >-
   Metadata schema for single-cell data stored as AnnData (.h5ad, AnnData-Zarr)
   or MuData (.h5mu). It is a fork of the CZI CELLxGENE schema 7.1.0, extended
