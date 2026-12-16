@@ -13,7 +13,7 @@ In particular, we split the schema into:
 Of note, the 7.1.0 schema was forked from the [CZI CELLxGENE schema](https://github.com/chanzuckerberg/single-cell-curation/tree/main/schema) 7.1.0 draft and synchronized with the final 7.1.0 release (see [schema/7.1.0/README.md](https://github.com/scFAIR/scFAIR_schema/blob/main/schema/7.1.0/README.md)).
 
 ## Validator
-We implemented a validator in [ASAP](https://asap-test.epfl.ch/compliance/file-check) where you can submit your dataset for compliance check and correction.
+We implemented a validator in [ASAP](https://asap.epfl.ch/compliance/file-check) where you can submit your dataset for compliance check and correction.
 
 The validator takes a `.h5ad` or `.h5mu` file, or an AnnData-Zarr store as an uncompressed `.zarr.zip` archive, together with the fragments file for scATAC-seq datasets. The spatial schema also allows a `.zarr` directory, but the validator cannot take a directory: zip the store without compression, with the store's root at the root of the archive (e.g. `cd dataset.zarr && zip -r -0 ../dataset.zarr.zip .`), and submit the `.zarr.zip` file.
 
