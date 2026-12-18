@@ -1413,7 +1413,7 @@ This column is REQUIRED only in the `var` dataframe. This column MUST NOT be pre
 
 ### *feature_biotype*
 
-This column is REQUIRED in the `var` dataframe and if present, also in the `raw.var` dataframe.
+This column is REQUIRED in the `var` dataframe and, if the dataset has a `raw.var` dataframe, also in `raw.var`.
 
 <table><tbody>
     <tr>
@@ -1436,7 +1436,7 @@ This column is REQUIRED in the `var` dataframe and if present, also in the `raw.
 
 ### *feature_length*
 
-This column is REQUIRED in the `var` dataframe and if present, in the `raw.var` dataframe.
+This column is REQUIRED in the `var` dataframe and, if the dataset has a `raw.var` dataframe, also in `raw.var`.
 
 <table><tbody>
     <tr>
@@ -1461,7 +1461,7 @@ This column is REQUIRED in the `var` dataframe and if present, in the `raw.var` 
 
 ### *feature_name*
 
-This column is REQUIRED in the `var` dataframe and if present, in the `raw.var` dataframe.
+This column is REQUIRED in the `var` dataframe and, if the dataset has a `raw.var` dataframe, also in `raw.var`.
 
 <table><tbody>
     <tr>
@@ -1488,7 +1488,7 @@ This column is REQUIRED in the `var` dataframe and if present, in the `raw.var` 
 
 ### *feature_reference*
 
-This column is REQUIRED in the `var` dataframe and if present, in the `raw.var` dataframe.
+This column is REQUIRED in the `var` dataframe and, if the dataset has a `raw.var` dataframe, also in `raw.var`.
 
 <table><tbody>
     <tr>
@@ -1515,7 +1515,7 @@ This column is REQUIRED in the `var` dataframe and if present, in the `raw.var` 
 
 ### *feature_type*
 
-This column is REQUIRED in the `var` dataframe and if present, in the `raw.var` dataframe.
+This column is REQUIRED in the `var` dataframe and, if the dataset has a `raw.var` dataframe, also in `raw.var`.
 
 <table><tbody>
     <tr>
@@ -1542,7 +1542,7 @@ This column is REQUIRED in the `var` dataframe and if present, in the `raw.var` 
 
 ### feature_chromosome
 
-This column is REQUIRED in the `var` dataframe and if present, in the `raw.var` dataframe.
+This column is REQUIRED in the `var` dataframe and, if the dataset has a `raw.var` dataframe, also in `raw.var`.
 
 <table><tbody>
     <tr>
